@@ -1,0 +1,3243 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PSU 數位電源自動控制實戰指南 — 從軟體思維到三相 LLC 3P3Z 補償器</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --bg-card: #ffffff;
+      --bg-elev: #eef2f7;
+      --bg-code: #0f172a;
+      --text: #1e293b;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --border: #dce3ed;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --teal: #0d9488;
+      --teal-soft: #ccfbf1;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --rose: #e11d48;
+      --rose-soft: #ffe4e6;
+      --emerald: #059669;
+      --emerald-soft: #d1fae5;
+      --purple: #7c3aed;
+      --purple-soft: #ede9fe;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --canvas-bg: #ffffff;
+      --canvas-grid: #e2e8f0;
+      --canvas-axis: #94a3b8;
+      --canvas-text: #334155;
+      --sidebar-w: 290px;
+      --font-sans: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --bg-card: #111827;
+      --bg-elev: #1e293b;
+      --bg-code: #020617;
+      --text: #e2e8f0;
+      --text-muted: #cbd5e1;
+      --text-light: #94a3b8;
+      --border: #283548;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.14);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.14);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.14);
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+      --canvas-bg: #0f172a;
+      --canvas-grid: #1e293b;
+      --canvas-axis: #64748b;
+      --canvas-text: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      font-size: 16px;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px 32px;
+      overflow-y: auto;
+      z-index: 50;
+      transition: transform 0.25s ease;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .brand-title {
+      font-weight: 800;
+      font-size: 1rem;
+      line-height: 1.3;
+      color: var(--accent);
+    }
+    .brand-sub {
+      font-size: 0.76rem;
+      color: var(--text-light);
+      display: block;
+      margin-top: 2px;
+    }
+    .theme-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
+    .nav-group-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-light);
+      margin: 14px 8px 6px;
+    }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      line-height: 1.35;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-link:hover, .nav-link.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .nav-num {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      background: var(--bg-elev);
+      color: var(--text-light);
+      padding: 1px 6px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+    .nav-link.active .nav-num {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .mobile-toggle {
+      display: none;
+      position: fixed;
+      bottom: 18px; right: 18px;
+      z-index: 70;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(2, 132, 199, 0.35);
+      cursor: pointer;
+    }
+
+    /* Main Content */
+    .main {
+      margin-left: var(--sidebar-w);
+      padding: 28px 36px 80px;
+      max-width: 1180px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 55%, #0f766e 100%);
+      color: #f8fafc;
+      border-radius: 18px;
+      padding: 36px 36px 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 32px;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.22);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #bae6fd;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: 2rem;
+      line-height: 1.25;
+    }
+    .hero p {
+      margin: 0 0 18px;
+      color: #cbd5e1;
+      max-width: 820px;
+      font-size: 1.02rem;
+    }
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .roadmap-step {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+    }
+    .roadmap-step strong { display: block; color: #7dd3fc; font-size: 0.78rem; }
+
+    /* Section & Cards */
+    .chapter {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 30px 32px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow);
+    }
+    .chapter-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 2px solid var(--bg-elev);
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+    }
+    .ch-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .tag-basic { background: var(--accent-soft); color: var(--accent); }
+    .tag-core { background: var(--teal-soft); color: var(--teal); }
+    .tag-fw { background: var(--purple-soft); color: var(--purple); }
+    .tag-llc { background: var(--amber-soft); color: var(--amber); }
+
+    h2 {
+      margin: 0;
+      font-size: 1.55rem;
+      line-height: 1.3;
+    }
+    h3 {
+      margin: 24px 0 10px;
+      font-size: 1.18rem;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    h4 {
+      margin: 16px 0 8px;
+      font-size: 1.02rem;
+    }
+    p { margin: 0 0 12px; }
+    ul, ol { margin: 0 0 14px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+
+    /* Callouts */
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 14px 18px;
+      border-radius: 0 10px 10px 0;
+      margin: 16px 0;
+    }
+    .callout.teal { border-color: var(--teal); background: var(--teal-soft); }
+    .callout.amber { border-color: var(--amber); background: var(--amber-soft); }
+    .callout.rose { border-color: var(--rose); background: var(--rose-soft); }
+    .callout.emerald { border-color: var(--emerald); background: var(--emerald-soft); }
+    .callout-title {
+      font-weight: 800;
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.95rem;
+    }
+
+    /* Formula & Code */
+    .math-box {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      overflow-x: auto;
+      line-height: 1.65;
+    }
+    .math-inline, code {
+      font-family: var(--font-mono);
+      background: var(--bg-elev);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.88em;
+      color: var(--accent);
+    }
+    pre {
+      position: relative;
+      background: var(--bg-code);
+      color: #e2e8f0;
+      border-radius: 12px;
+      padding: 18px 20px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      line-height: 1.6;
+      margin: 14px 0;
+      border: 1px solid #1e293b;
+    }
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 10px; right: 10px;
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.74rem;
+      cursor: pointer;
+      font-family: var(--font-sans);
+    }
+    .copy-btn:hover { background: #334155; color: #fff; }
+
+    /* Grid & Tables */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin: 16px 0;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin: 16px 0;
+    }
+    .mini-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .mini-card h4 { margin-top: 0; color: var(--text); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 0.91rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--bg-elev);
+      font-weight: 700;
+    }
+
+    /* Interactive Workbench Panels */
+    .lab-box {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin: 20px 0;
+    }
+    .lab-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .lab-title {
+      font-weight: 800;
+      font-size: 1.03rem;
+      color: var(--teal);
+    }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .ctrl-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .ctrl-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .ctrl-val {
+      font-family: var(--font-mono);
+      color: var(--accent);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    input[type="number"], input[type="text"], select {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+    .pill-btn.active, .pill-btn:hover {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .metrics-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 10px 0 14px;
+    }
+    .metric-badge {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      min-width: 135px;
+    }
+    .metric-badge span {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--text-light);
+    }
+    .metric-badge strong {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+    }
+    .status-ok { color: var(--emerald); }
+    .status-warn { color: var(--amber); }
+    .status-bad { color: var(--rose); }
+
+    .canvas-wrap {
+      position: relative;
+      background: var(--canvas-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      cursor: crosshair;
+    }
+    .hover-readout {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-light);
+      padding: 4px 8px 2px;
+      min-height: 22px;
+    }
+
+    /* Glossary Search & Cards */
+    .glossary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .glossary-search {
+      flex: 1 1 240px;
+      max-width: 340px;
+    }
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 12px;
+    }
+    .term-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      transition: border-color 0.15s;
+    }
+    .term-card:hover { border-color: var(--accent); }
+    .term-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .term-name { font-weight: 800; font-size: 0.98rem; color: var(--text); }
+    .term-cat {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      color: var(--text-light);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .term-en {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--accent);
+      margin-bottom: 6px;
+      display: block;
+    }
+    .term-desc { font-size: 0.88rem; color: var(--text-muted); margin: 0; }
+    .term-tip {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.81rem;
+      color: var(--teal);
+    }
+
+    /* SVG Diagram */
+    .svg-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin: 16px 0;
+      overflow-x: auto;
+    }
+    .svg-box svg {
+      width: 100%;
+      min-width: 680px;
+      height: auto;
+      display: block;
+    }
+
+    @media (max-width: 960px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); box-shadow: 0 0 40px rgba(0,0,0,0.4); }
+      .mobile-toggle { display: block; }
+      .main { margin-left: 0; padding: 18px 16px 80px; }
+      .chapter { padding: 20px 18px; }
+      .hero { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<button class="mobile-toggle" id="mobileMenuBtn">☰ 章節目錄</button>
+
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div>
+      <span class="brand-title">PSU 數位控制實戰手冊</span>
+      <span class="brand-sub">給軟體背景韌體工程師的迴路指南</span>
+    </div>
+    <button class="theme-btn" id="themeToggle" title="切換日/夜間模式">🌙 夜間</button>
+  </div>
+
+  <div class="nav-group-label">打底：基礎與名詞</div>
+  <a class="nav-link active" href="#hero"><span class="nav-num">00</span>導讀與全景架構</a>
+  <a class="nav-link" href="#ch1"><span class="nav-num">01</span>電源迴路名詞大辭典</a>
+  <a class="nav-link" href="#ch2"><span class="nav-num">02</span>t / s / z 三個 Domain</a>
+  <a class="nav-link" href="#ch3"><span class="nav-num">03</span>波德圖 Bode Plot 直覺</a>
+
+  <div class="nav-group-label">核心：穩定度與補償器</div>
+  <a class="nav-link" href="#ch4"><span class="nav-num">04</span>GM / PM 與數位延遲殺手</a>
+  <a class="nav-link" href="#ch5"><span class="nav-num">05</span>Pole &amp; Zero 與單位圓</a>
+  <a class="nav-link" href="#ch6"><span class="nav-num">06</span>PI 與 2P2Z / 3P3Z 波德圖</a>
+  <a class="nav-link" href="#ch7"><span class="nav-num">07</span>波德圖轉 Z-Domain 韌體實作</a>
+
+  <div class="nav-group-label">壓軸：專案實戰解密</div>
+  <a class="nav-link" href="#ch8"><span class="nav-num">08</span>三相 LLC：HSF → PI = 3P3Z</a>
+  <a class="nav-link" href="#ch8-units"><span class="nav-num">8.3</span>波德圖到 0~1 週期完整換算</a>
+  <a class="nav-link" href="#ch8-lab"><span class="nav-num">8.6</span>三相 LLC 模擬器 &amp; 反推工具</a>
+</aside>
+
+<main class="main">
+
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <span class="hero-badge">DIGITAL POWER CONTROL HANDBOOK • FIRMWARE EDITION</span>
+    <h1>PSU 數位電源自動控制實戰指南</h1>
+    <p>
+      不用背艱澀的拉普拉斯積分表，也不用畫類比 OP-Amp 電阻電容。<br>
+      這份指南直接從<strong>軟體工程師熟悉的 ISR、變數、陣列與訊號流</strong>出發，帶你一路貫通波德圖、Z-domain 差分方程，直到完全看懂你手上「<strong>三相交錯式 LLC：High Stop Filter → PI = 3P3Z，輸出 0~1 對應 PWM 週期</strong>」的實戰程式碼！
+    </p>
+    <div class="roadmap-grid">
+      <div class="roadmap-step"><strong>STEP 1 • 名詞翻譯</strong>把交越頻、截止頻、取樣頻、ZOH 翻譯成人話</div>
+      <div class="roadmap-step"><strong>STEP 2 • 空間轉換</strong>秒懂 t / s / z 三個世界與 z⁻¹ = 上一筆資料</div>
+      <div class="roadmap-step"><strong>STEP 3 • 看懂 X 光片</strong>學會看波德圖、GM/PM、Pole 與 Zero</div>
+      <div class="roadmap-step"><strong>STEP 4 • 補償器設計</strong>PI vs 2P2Z vs 3P3Z 波德圖與 Tustin 轉換</div>
+      <div class="roadmap-step"><strong>STEP 5 • 三相 LLC 實戰</strong>拆解 HSF → PI 串流與 0~1 週期增益全鏈路</div>
+    </div>
+  </section>
+
+  <!-- OVERVIEW ARCHITECTURE -->
+  <section class="chapter">
+    <div class="chapter-head">
+      <span class="ch-tag tag-basic">全景視角</span>
+      <h2>先看懂整張圖：數位電源閉迴路在軟體眼裡長什麼樣？</h2>
+    </div>
+    <p>
+      對純軟體背景的工程師來說，自動控制最容易卡關的地方是「課本只畫方塊圖，沒告訴你方塊跟你的 <code>ADC_ISR()</code> 程式碼怎麼對應」。
+      下面這張圖就是一台<strong>數位控制三相 LLC 電源</strong>的真實訊號流：每個方塊都有對應的硬體或 C 語言函式，也有明確的<strong>物理單位</strong>。
+    </p>
+    <div class="svg-box">
+      <svg viewBox="0 0 960 250" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+          </marker>
+        </defs>
+        <!-- Reference -->
+        <rect x="12" y="55" width="90" height="54" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+        <text x="57" y="77" text-anchor="middle" font-size="12" font-weight="700" fill="#0c4a6e">V_ref (pu)</text>
+        <text x="57" y="96" text-anchor="middle" font-size="10.5" fill="#0369a1">目標電壓 (0.8)</text>
+
+        <!-- Summing -->
+        <circle cx="145" cy="82" r="18" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+        <text x="145" y="86" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Σ</text>
+        <text x="122" y="72" font-size="12" font-weight="700" fill="#059669">+</text>
+        <text x="152" y="114" font-size="14" font-weight="700" fill="#e11d48">−</text>
+        <line x1="102" y1="82" x2="125" y2="82" stroke="#0284c7" stroke-width="2" marker-end="url(#arr)"/>
+
+        <!-- Error -->
+        <line x1="163" y1="82" x2="210" y2="82" stroke="#0284c7" stroke-width="2" marker-end="url(#arr)"/>
+        <text x="186" y="72" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">e[n]</text>
+
+        <!-- Firmware Dashed Box -->
+        <rect x="200" y="18" width="380" height="128" rx="12" fill="rgba(124,58,237,0.06)" stroke="#7c3aed" stroke-width="1.8" stroke-dasharray="6 4"/>
+        <text x="390" y="36" text-anchor="middle" font-size="11.5" font-weight="800" fill="#7c3aed">MCU 中斷 ISR (每 Ts = 1/fs 執行一次，例如 100kHz)</text>
+
+        <!-- HSF (First!) -->
+        <rect x="212" y="52" width="116" height="62" rx="8" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.8"/>
+        <text x="270" y="74" text-anchor="middle" font-size="12" font-weight="800" fill="#134e4a">High Stop Filter</text>
+        <text x="270" y="91" text-anchor="middle" font-size="10" fill="#0f766e">2P2Z Biquad (DC=1)</text>
+        <text x="270" y="106" text-anchor="middle" font-size="9.5" fill="#115e59">先濾除誤差高頻雜訊</text>
+
+        <line x1="328" y1="82" x2="354" y2="82" stroke="#0284c7" stroke-width="2" marker-end="url(#arr)"/>
+        <text x="341" y="72" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">e_f</text>
+
+        <!-- PI (Second, right before clamp!) -->
+        <rect x="357" y="52" width="118" height="62" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8"/>
+        <text x="416" y="74" text-anchor="middle" font-size="12" font-weight="800" fill="#4c1d95">PI 控制器</text>
+        <text x="416" y="91" text-anchor="middle" font-size="10" fill="#5b21b6">1P1Z + Anti-Windup</text>
+        <text x="416" y="106" text-anchor="middle" font-size="9.5" fill="#6d28d9">合起來 = 3P3Z!</text>
+
+        <line x1="475" y1="82" x2="495" y2="82" stroke="#0284c7" stroke-width="2" marker-end="url(#arr)"/>
+
+        <!-- Clamp & Period Map -->
+        <rect x="498" y="52" width="72" height="62" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+        <text x="534" y="73" text-anchor="middle" font-size="11" font-weight="800" fill="#78350f">Clamp</text>
+        <text x="534" y="89" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">[0 ~ 1]</text>
+        <text x="534" y="105" text-anchor="middle" font-size="9.5" fill="#b45309">→ TBPRD</text>
+
+        <line x1="570" y1="82" x2="612" y2="82" stroke="#0284c7" stroke-width="2" marker-end="url(#arr)"/>
+        <text x="593" y="72" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">T_sw</text>
+
+        <!-- Power Stage -->
+        <rect x="615" y="45" width="215" height="76" rx="10" fill="#fee2e2" stroke="#e11d48" stroke-width="1.8"/>
+        <text x="722" y="68" text-anchor="middle" font-size="12.5" font-weight="800" fill="#881337">受控體 Plant G_p(s)</text>
+        <text x="722" y="86" text-anchor="middle" font-size="10.5" fill="#9f1239">PWM 0°/120°/240° 驅動</text>
+        <text x="722" y="103" text-anchor="middle" font-size="10.5" fill="#9f1239">→ 三相 LLC 諧振槽 + 輸出電容</text>
+
+        <line x1="830" y1="82" x2="928" y2="82" stroke="#0284c7" stroke-width="2" marker-end="url(#arr)"/>
+        <text x="895" y="70" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">V_out (V)</text>
+
+        <!-- Feedback path -->
+        <path d="M 875 82 L 875 198 L 570 198" fill="none" stroke="#0284c7" stroke-width="2" marker-end="url(#arr)"/>
+        <rect x="380" y="170" width="188" height="56" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.8"/>
+        <text x="474" y="192" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">感測與正規化 H(s)</text>
+        <text x="474" y="210" text-anchor="middle" font-size="10" fill="#475569">分壓電阻 + RC濾波 + ADC / Max</text>
+        <path d="M 380 198 L 145 198 L 145 103" fill="none" stroke="#0284c7" stroke-width="2" marker-end="url(#arr)"/>
+        <text x="255" y="189" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">V_fb (pu) = V_out / V_fullscale</text>
+      </svg>
+    </div>
+    <div class="callout teal">
+      <span class="callout-title">💡 一句話看懂這個迴路在做什麼</span>
+      如果把「電源硬體」想成一台車，「輸出電壓 <code>V_out</code>」就是車速，「<code>High Stop Filter → PI</code>」就是你的巡航定速演算法：每 <code>10 μs</code> (100kHz) 讀一次時速表 (ADC)，算出跟目標的誤差 <code>e[n]</code>，先經過 HSF 濾掉高頻雜訊與抖動，再交給 PI 算出一個 <code>0 ~ 1</code> 的油門指令 <code>u[n]</code>，最後換算成 PWM 週期 <code>TBPRD</code> 給硬體。
+      <strong>我們畫波德圖、調極零點的目的，只有一個：讓車子遇到急上坡（瞬間抽載）時速度不掉太多、回來得夠快，而且絕對不會前後晃動震盪（燒機）！</strong>
+    </div>
+  </section>
+
+  <!-- CHAPTER 1: GLOSSARY -->
+  <section class="chapter" id="ch1">
+    <div class="chapter-head">
+      <span class="ch-tag tag-basic">Chapter 01</span>
+      <h2>電源控制迴路名詞大辭典（必備黑話翻譯）</h2>
+    </div>
+    <p>
+      剛進電源廠或看前輩的 code、Bode 100 報告時，最頭痛的就是一堆「什麼頻率、什麼餘裕、什麼 ZOH」。
+      這裡幫你把實務上 95% 會遇到的名詞分成四大類，點擊分類或輸入關鍵字就能快速查詢！
+    </p>
+
+    <div class="glossary-bar">
+      <input class="glossary-search" type="text" id="glossarySearch" placeholder="搜尋名詞：例如 交越、截止、ZOH、LLC、RHPZ..." />
+      <div class="btn-row" id="glossaryTabs" style="margin-bottom:0">
+        <button class="pill-btn active" data-cat="all">全部 (24)</button>
+        <button class="pill-btn" data-cat="freq">頻率相關</button>
+        <button class="pill-btn" data-cat="loop">迴路與量測</button>
+        <button class="pill-btn" data-cat="stab">穩定度與極零點</button>
+        <button class="pill-btn" data-cat="fw">韌體與 LLC 專屬</button>
+      </div>
+    </div>
+
+    <div class="glossary-grid" id="glossaryGrid"></div>
+
+    <div class="callout amber" style="margin-top:18px;">
+      <span class="callout-title">⚠️ 新手最常搞混的三個頻率，一句話分清楚！</span>
+      <ul style="margin-bottom:0;">
+        <li><strong>開關頻率 <i>f</i><sub>sw</sub></strong>：MOSFET 切換的快慢（例如 LLC 跑在 70 ~ 150 kHz）。<strong>由補償器輸出決定（透過週期暫存器）</strong>。</li>
+        <li><strong>控制/取樣頻率 <i>f</i><sub>s</sub>（<i>f</i><sub>ctrl</sub>）</strong>：MCU 跑控制迴路中斷 ISR 的頻率（例如固定 100 kHz）。<strong>注意：LLC 的 <i>f</i><sub>sw</sub> 會變，但韌體控制頻率 <i>f</i><sub>s</sub> 通常是固定的！</strong></li>
+        <li><strong>交越頻率 <i>f</i><sub>c</sub>（頻寬）vs 截止頻率 <i>f</i><sub>cutoff</sub></strong>：
+          <ul>
+            <li><strong>截止頻率 <i>f</i><sub>cutoff</sub></strong> 是指「單一濾波器或單一級」能量掉一半（<strong>−3 dB</strong>）的轉折頻率。</li>
+            <li><strong>交越頻率 <i>f</i><sub>c</sub></strong> 是指「整個開迴路增益 |<i>T</i>(<i>f</i>)|」跨過 1 倍（<strong>0 dB</strong>）的頻率，代表整個電源對負載變動的反應速度（頻寬）。</li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- CHAPTER 2: DOMAINS -->
+  <section class="chapter" id="ch2">
+    <div class="chapter-head">
+      <span class="ch-tag tag-basic">Chapter 02</span>
+      <h2>三個世界：Time Domain、S-Domain、Z-Domain（軟體人視角）</h2>
+    </div>
+    <p>
+      為什麼控制理論不能直接在一個世界搞定，非得在 <code>t</code>、<code>s</code>、<code>z</code> 之間跳來跳去？
+      因為每個世界看事情的「橫軸」跟「角度」完全不同：<strong>真實硬體活在 <code>t</code>，設計與看波德圖活在 <code>s</code>，寫進 MCU 跑中斷活在 <code>z</code></strong>。<br>
+      先不要管公式，直接看下面這張圖——<strong>同一個低通濾波器，在三個世界裡長這樣：</strong>
+    </p>
+
+    <!-- 3-Domain Visual Overview SVG -->
+    <div class="svg-box">
+      <svg viewBox="0 0 960 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+          </marker>
+        </defs>
+
+        <!-- Panel 1: Time Domain -->
+        <rect x="8" y="10" width="290" height="200" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+        <text x="153" y="33" text-anchor="middle" font-size="13" font-weight="800" fill="#0284c7">1. Time Domain (t 域)</text>
+        <text x="153" y="50" text-anchor="middle" font-size="10.5" fill="#475569">橫軸 = 時間 t (示波器視角)</text>
+        <!-- Axes -->
+        <line x1="36" y1="168" x2="274" y2="168" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#arr2)"/>
+        <line x1="36" y1="168" x2="36" y2="68" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#arr2)"/>
+        <text x="276" y="172" font-size="10" fill="#64748b">t</text>
+        <!-- Step + ripple input (dashed) -->
+        <path d="M 36 168 L 76 168 L 76 92 Q 88 82 100 92 T 124 92 T 148 92 T 172 92 T 196 92 T 220 92 T 244 92 T 264 92" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <!-- Filtered output -->
+        <path d="M 36 168 L 76 168 C 96 125 125 97 175 93 L 264 92" fill="none" stroke="#0284c7" stroke-width="2.5"/>
+        <text x="153" y="194" text-anchor="middle" font-size="10.5" fill="#334155">看「幾 ms 爬起來、紋波變多小」</text>
+
+        <!-- Arrow 1->2 -->
+        <text x="316" y="108" text-anchor="middle" font-size="16" font-weight="800" fill="#0d9488">⇄</text>
+
+        <!-- Panel 2: S-Domain -->
+        <rect x="334" y="10" width="290" height="200" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+        <text x="479" y="33" text-anchor="middle" font-size="13" font-weight="800" fill="#0d9488">2. S-Domain (s = j2πf)</text>
+        <text x="479" y="50" text-anchor="middle" font-size="10.5" fill="#475569">橫軸 = 頻率 f (音響等化器視角)</text>
+        <!-- Axes -->
+        <line x1="364" y1="168" x2="600" y2="168" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#arr2)"/>
+        <line x1="364" y1="168" x2="364" y2="68" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#arr2)"/>
+        <text x="602" y="172" font-size="10" fill="#64748b">f</text>
+        <text x="360" y="92" text-anchor="end" font-size="9.5" fill="#64748b">0dB</text>
+        <!-- Bode mag curve -->
+        <path d="M 364 90 L 455 90 Q 475 90 492 104 L 590 162" fill="none" stroke="#0d9488" stroke-width="2.6"/>
+        <line x1="472" y1="90" x2="472" y2="168" stroke="#d97706" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <text x="472" y="180" text-anchor="middle" font-size="9.5" font-weight="700" fill="#d97706">f_cut</text>
+        <text x="545" y="120" font-size="9.5" font-weight="700" fill="#0f766e">-20 dB/dec</text>
+        <text x="479" y="196" text-anchor="middle" font-size="10.5" fill="#334155">看「各頻率放大幾倍、高頻砍多少」</text>
+
+        <!-- Arrow 2->3 -->
+        <text x="642" y="108" text-anchor="middle" font-size="16" font-weight="800" fill="#7c3aed">→</text>
+
+        <!-- Panel 3: Z-Domain -->
+        <rect x="660" y="10" width="292" height="200" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+        <text x="806" y="33" text-anchor="middle" font-size="13" font-weight="800" fill="#7c3aed">3. Z-Domain (MCU 離散世界)</text>
+        <text x="806" y="50" text-anchor="middle" font-size="10.5" fill="#475569">每隔 Ts 醒來一次 (陣列與記憶視角)</text>
+        <!-- Sampled staircase + dots -->
+        <line x1="684" y1="150" x2="835" y2="150" stroke="#94a3b8" stroke-width="1.2"/>
+        <line x1="684" y1="150" x2="684" y2="75" stroke="#94a3b8" stroke-width="1.2"/>
+        <path d="M 684 150 L 708 150 L 708 130 L 732 130 L 732 108 L 756 108 L 756 96 L 780 96 L 780 92 L 828 92" fill="none" stroke="#7c3aed" stroke-width="2"/>
+        <circle cx="708" cy="130" r="3" fill="#7c3aed"/>
+        <circle cx="732" cy="108" r="3" fill="#7c3aed"/>
+        <circle cx="756" cy="96" r="3" fill="#7c3aed"/>
+        <circle cx="780" cy="92" r="3" fill="#7c3aed"/>
+        <circle cx="804" cy="92" r="3" fill="#7c3aed"/>
+        <text x="720" y="163" text-anchor="middle" font-size="9.5" fill="#64748b">Ts</text>
+        <!-- Shift register mini box -->
+        <rect x="850" y="80" width="38" height="24" rx="4" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.2"/>
+        <text x="869" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="#4c1d95">z⁻¹</text>
+        <text x="914" y="96" text-anchor="middle" font-size="9.5" fill="#5b21b6">=上次</text>
+        <!-- Mini Unit Circle -->
+        <circle cx="896" cy="138" r="22" fill="none" stroke="#059669" stroke-width="1.5"/>
+        <line x1="868" y1="138" x2="924" y2="138" stroke="#cbd5e1" stroke-width="1"/>
+        <line x1="896" y1="110" x2="896" y2="166" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="899" y="142" font-size="11" font-weight="800" fill="#e11d48">×</text>
+        <text x="896" y="173" text-anchor="middle" font-size="9" fill="#059669">|z|&lt;1 穩定</text>
+        <text x="806" y="196" text-anchor="middle" font-size="10.5" fill="#334155">只看「這次 y[n]」與「上次 y[n-1]」</text>
+      </svg>
+    </div>
+
+    <div class="grid-3">
+      <div class="mini-card">
+        <h4>1. Time Domain (<i>t</i>-domain)</h4>
+        <p style="font-size:0.9rem;"><strong>「示波器看到的世界」</strong></p>
+        <p style="font-size:0.88rem;color:var(--text-muted);">
+          變數是時間 <i>t</i>。電路是微分與積分方程（例如電容 <i>i</i> = <i>C</i>·(<i>dv</i>/<i>dt</i>)、電感 <i>v</i> = <i>L</i>·(<i>di</i>/<i>dt</i>)）。<br>
+          <strong>優點：</strong>直觀，能看到幾毫秒恢復、掉幾伏特（Undershoot）。<br>
+          <strong>缺點：</strong>兩三個方塊串在一起變成「摺積 (Convolution)」，解高階微分方程會解到哭，很難一眼看出會不會震盪。
+        </p>
+      </div>
+      <div class="mini-card">
+        <h4>2. Laplace / S-Domain (<i>s</i>-domain)</h4>
+        <p style="font-size:0.9rem;"><strong>「音樂等化器 (EQ) 的世界」</strong></p>
+        <p style="font-size:0.88rem;color:var(--text-muted);">
+          變數 <i>s</i> = σ + <i>j</i>ω。看波德圖時取 <i>s</i> = <i>j</i>2π<i>f</i>，只問一個問題：「輸入不同頻率 <i>f</i> 的弦波，輸出放大幾倍、慢幾度？」<br>
+          <strong>超能力：</strong>微分 <i>d</i>/<i>dt</i> 變成「× <i>s</i>」，積分 ∫ <i>dt</i> 變成「÷ <i>s</i>」！微積分瞬間降級成國中代數的乘法與除法！
+        </p>
+      </div>
+      <div class="mini-card">
+        <h4>3. Z-Domain (<i>z</i>-domain)</h4>
+        <p style="font-size:0.9rem;"><strong>「MCU 中斷陣列的世界」</strong></p>
+        <p style="font-size:0.88rem;color:var(--text-muted);">
+          MCU 不是連續運作的，而是每隔 <i>T</i><sub>s</sub> = 1 / <i>f</i><sub>s</sub> 醒來算一次。因此世界被切成了 <i>x</i>[<i>n</i>], <i>x</i>[<i>n</i>−1], <i>x</i>[<i>n</i>−2]。<br>
+          <strong>超能力：</strong>符號 <code>z⁻¹</code> 沒有任何神秘魔法，它就代表<strong>「上一個中斷週期的變數值」</strong>（Delay 1 sample）！
+        </p>
+      </div>
+    </div>
+
+    <div class="callout teal">
+      <span class="callout-title">🧮 補充：「對時間微分／積分」到底是對什麼東西做？什麼時候會用到？</span>
+      <p><strong>一句話：對的就是「隨時間變化的訊號」，例如電容電壓 <i>v</i>(<i>t</i>)、電感電流 <i>i</i>(<i>t</i>)、誤差 <i>e</i>(<i>t</i>)。</strong>微分 = 這個值變化得多快（斜率）；積分 = 這個值累積了多少（面積）。對軟體工程師來說：</p>
+      <ul>
+        <li><strong>積分 ∫ <i>dt</i></strong> ＝ <code>sum += x * Ts</code>（每個中斷累加一次）。</li>
+        <li><strong>微分 <i>d</i>/<i>dt</i></strong> ＝ <code>(x - x_prev) / Ts</code>（這次減上次再除以時間）。</li>
+      </ul>
+      <p><strong>電源裡實際在做微積分的三個地方：</strong></p>
+      <table>
+        <thead><tr><th>元件 / 演算法</th><th>時域 (<i>t</i>)</th><th>為什麼是微/積分</th><th>S 域 (<i>s</i>)</th></tr></thead>
+        <tbody>
+          <tr><td><strong>輸出電容 C</strong></td><td><i>i</i> = <i>C</i>·<i>dv</i>/<i>dt</i><br>即 <i>v</i> = (1/<i>C</i>)∫<i>i dt</i></td><td>電流灌進電容，電壓是電流「累積」出來的。負載抽 10A，電壓掉多快 = 10/C。</td><td><i>V</i> = <i>I</i> / (<i>sC</i>)　(積分 → ÷s)</td></tr>
+          <tr><td><strong>電感 L (LLC 諧振電感)</strong></td><td><i>v</i> = <i>L</i>·<i>di</i>/<i>dt</i></td><td>電感電壓決定電流「變化多快」。</td><td><i>V</i> = <i>sL</i>·<i>I</i>　(微分 → ×s)</td></tr>
+          <tr><td><strong>PI 控制器</strong></td><td><i>u</i> = <i>K</i><sub>p</sub><i>e</i> + <i>K</i><sub>i</sub>∫<i>e dt</i></td><td>積分項「記住」過去所有誤差，所以能把穩態誤差吃到 0。</td><td><i>u</i>/<i>e</i> = <i>K</i><sub>p</sub> + <i>K</i><sub>i</sub>/<i>s</i></td></tr>
+        </tbody>
+      </table>
+      <p><strong>為什麼微積分會變成乘除 <i>s</i>？</strong>用弦波試一下就懂：對 sin(ω<i>t</i>) 微分得到 ω·cos(ω<i>t</i>)，也就是<strong>振幅乘 ω、相位超前 90°</strong>；積分則得到 −cos(ω<i>t</i>)/ω，<strong>振幅除以 ω、相位落後 90°</strong>。而 <i>s</i> = <i>j</i>ω 的大小是 ω、角度是 +90°，所以「×<i>s</i>」正好等於「微分」，「÷<i>s</i>」正好等於「積分」。這也解釋了波德圖上：積分器斜率 −20 dB/dec 且相位 −90°；零點 (含 ×s) 斜率 +20 dB/dec 且相位 +90°。</p>
+      <p><strong>一個具體例子 (RC 低通)——「+1」是怎麼跑出來的？</strong><br>
+        電阻 R 串電容 C，輸入 <i>v</i><sub>in</sub>、電容輸出 <i>v</i>。因為電流 <i>i</i> = (<i>v</i><sub>in</sub> − <i>v</i>)/<i>R</i> 又等於 <i>C</i>·<i>dv</i>/<i>dt</i>，整理後時域微分方程就是 <code>RC·(dv/dt) + v = v_in</code>。<br>
+        把 <i>d</i>/<i>dt</i> 換成 <i>s</i> 時，<strong>「+ 1」並不是憑空多出來的，而是把兩項共有的 <i>V</i> 提出公因式</strong>：
+      </p>
+      <div class="math-box">
+時域微分方程：  RC · (dv/dt) + 1 · v = v_in     ← 後面本來就有一個「+ 1·v」！
+
+Step 1 (d/dt 換成 s)：   RC · s · V  +  1 · V  =  V_in
+Step 2 (提出公因式 V)：  (RC · s + 1) · V      =  V_in     ←「+ 1」就是從 +1·V 提出來的！
+Step 3 (移項寫成比例)：   V / V_in = 1 / (1 + RC·s)
+      </div>
+      <p>這樣不用解任何微分方程，一眼就能看出極點在 1/(2π<i>RC</i>) Hz。</p>
+      <p><strong>什麼時候需要自己做？</strong>坦白說，<em>韌體工程師日常幾乎不會手算</em>：</p>
+      <ul style="margin-bottom:0;">
+        <li><strong>建立／閱讀受控體模型時</strong>（電源設計團隊或模擬工具已幫你把 L、C、負載換成 <i>G</i><sub>p</sub>(<i>s</i>)，你只需要看懂它的極零點）。</li>
+        <li><strong>設計補償器時</strong>：在 S 域用極零點思考（PI = 積分 + 一個零點），再用 Tustin 換成韌體係數——這時 Tustin 本質上就是「用梯形面積近似積分」。</li>
+        <li><strong>在韌體裡</strong>：你只會看到「累加」和「減上次」，也就是 z 域的 <i>z</i>⁻¹，不會真的看到 <i>s</i>。</li>
+      </ul>
+    </div>
+
+    <h3>軟體工程師最該記住的一條翻譯公式：<code>z⁻¹ === prev_sample</code></h3>
+    <p>
+      不用怕課本上那些 <code>b₀, b₁, a₁</code> 係數！它們<strong>不是</strong>叫你硬背的神秘常數——它們的意義超級單純：就是<strong>「這次的輸入、上次的輸入、上次的輸出各自要乘以幾倍的權重」</strong>。
+      至於那幾個小數點怎麼算出來？只要把 S 域裡的 <code>s</code> 交給電腦（MATLAB / Python / 本頁第 7 章的計算機）套用離散化公式展開、合併同類項，程式就會自動吐出 <code>b₀, b₁, a₁</code> 給你。左邊是課本上的 Z-domain 轉移函數，右邊是你在 C 語言 ISR 裡寫的程式碼——它們是<strong>百分之百等價</strong>的：
+    </p>
+
+    <div class="grid-2">
+      <div class="mini-card">
+        <h4>控制課本寫法 (Z-domain)</h4>
+        <div class="math-box">
+Y(z)   b₀ + b₁·z⁻¹ + b₂·z⁻²
+──── = ─────────────────────
+E(z)   1  + a₁·z⁻¹ + a₂·z⁻²
+
+交叉相乘展開：
+Y(z) + a₁·z⁻¹Y(z) + a₂·z⁻²Y(z)
+  = b₀·E(z) + b₁·z⁻¹E(z) + b₂·z⁻²E(z)
+
+把 Y(z) 留左邊，z⁻¹ 變成 [n-1]：
+y[n] = b₀·e[n] + b₁·e[n-1] + b₂·e[n-2]
+               - a₁·y[n-1] - a₂·y[n-2]
+        </div>
+      </div>
+      <div class="mini-card">
+        <h4>韌體工程師寫法 (C 語言 ISR)</h4>
+        <pre style="margin:0;"><code>// z⁻¹ 就是上一次的值，z⁻² 就是上上次的值！
+float y = b0 * e
+        + b1 * e_prev1
+        + b2 * e_prev2
+        - a1 * y_prev1   // 注意正負號慣例！
+        - a2 * y_prev2;
+
+// 更新歷史記憶 (Shift Register)
+e_prev2 = e_prev1;  e_prev1 = e;
+y_prev2 = y_prev1;  y_prev1 = y;</code></pre>
+      </div>
+    </div>
+
+    <!-- Interactive Domain Bridge -->
+    <div class="lab-box">
+      <div class="lab-header">
+        <span class="lab-title">🔬 互動觀察：看懂 <code>z⁻¹</code> 如何在每個中斷週期「記住過去」</span>
+        <span style="font-size:0.82rem;color:var(--text-light);">以一階低通濾波器 / 積分器為例，點選或拖曳觀察離散取樣</span>
+      </div>
+      <div class="btn-row" id="domainModeBtns">
+        <button class="pill-btn active" data-mode="lpf">1階低通 (z⁻¹ 平滑)</button>
+        <button class="pill-btn" data-mode="pi">PI 控制器 (積分器 z⁻¹)</button>
+      </div>
+      <div class="controls-grid">
+        <div class="ctrl-item">
+          <div class="ctrl-label"><span>取樣頻率 f_s (ISR 頻率)</span><span class="ctrl-val" id="domFsVal">20 kHz</span></div>
+          <input type="range" id="domFs" min="5" max="100" step="5" value="20">
+        </div>
+        <div class="ctrl-item">
+          <div class="ctrl-label"><span>輸入弦波/雜訊頻率 f_in</span><span class="ctrl-val" id="domFcVal">3.0 kHz</span></div>
+          <input type="range" id="domFc" min="0.5" max="10" step="0.5" value="3">
+        </div>
+        <div class="ctrl-item">
+          <div class="ctrl-label"><span>濾波器截止 / PI 零點 f_cut</span><span class="ctrl-val" id="domFcutVal">0.8 kHz</span></div>
+          <input type="range" id="domFcut" min="0.1" max="3" step="0.1" value="0.8">
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="domainCanvas" height="230"></canvas>
+        <div class="hover-readout" id="domainFormulaOut">公式載入中...</div>
+      </div>
+    </div>
+
+    <h3>從 S-Domain 跳到 Z-Domain 的三座橋樑（為什麼電源常用 Tustin？）</h3>
+    <p>
+      我們在波德圖上設計好了極點、零點（得到 <i>G</i><sub>c</sub>(<i>s</i>)），怎麼把它變成上面那段 C 程式碼的係數 <i>b</i><sub>0</sub>, <i>b</i><sub>1</sub>, <i>a</i><sub>1</sub>？數學上真正的對應關係是 <i>z</i> = <i>e</i><sup><i>sT</i><sub>s</sub></sup>，但 <i>e</i><sup><i>sT</i><sub>s</sub></sup> 不是多項式，MCU 沒辦法直接用差分方程實作，所以必須用多項式去「近似」它：
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>離散化方法</th>
+          <th>替換公式 (<i>s</i> ← …)</th>
+          <th>特性與誤差</th>
+          <th>PSU 實務評價</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>前向歐拉 (Forward Euler)</strong></td>
+          <td><code>s ≈ (z - 1) / Ts</code></td>
+          <td>最簡單，但會高估相位，高頻極點可能跑到單位圓外導致<strong>發散震盪</strong>。</td>
+          <td>只偶爾用在極慢積分項，<strong>不建議用於高階補償器</strong>。</td>
+        </tr>
+        <tr>
+          <td><strong>後向歐拉 (Backward Euler)</strong></td>
+          <td><code>s ≈ (1 - z⁻¹) / Ts</code></td>
+          <td>絕對穩定，但會多引入額外相位落後，低頻/中頻誤差較大。</td>
+          <td>簡單 PI 或單極點濾波器可用，高頻準度較差。</td>
+        </tr>
+        <tr>
+          <td><strong>雙線性轉換 / Tustin (Bilinear)</strong></td>
+          <td><code>s ≈ (2/Ts) · (1 - z⁻¹) / (1 + z⁻¹)</code></td>
+          <td>等同用<strong>梯形積分</strong>！把整個左半 S 平面精準壓進 Z 平面單位圓內，<strong>中低頻相位與增益準度極高</strong>，只在高頻靠近 <i>f</i><sub>s</sub> / 2 時有「頻率壓縮 (Warping)」效應。</td>
+          <td><strong>數位電源黃金標準！</strong>TI DCL、STM32、MATLAB <code>c2d(...,'tustin')</code> 皆用它（必要時加 Pre-warp）。</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- CHAPTER 3: BODE PLOT -->
+  <section class="chapter" id="ch3">
+    <div class="chapter-head">
+      <span class="ch-tag tag-basic">Chapter 03</span>
+      <h2>波德圖 (Bode Plot) — 電源工程師的 X 光片</h2>
+    </div>
+    <p>
+      波德圖其實就是兩張圖上下疊在一起：上面那張看<strong>「放大倍率（Magnitude，單位 dB）」</strong>，下面那張看<strong>「時間延遲了多少角度（Phase，單位 度°）」</strong>，橫軸永遠是<strong>對數頻率 <i>f</i> (Hz)</strong>。
+    </p>
+
+    <h3>為什麼控制工程師這麼愛 dB 與對數座標？因為「乘法變加法」！</h3>
+    <p>
+      在真實電源裡，訊號依序穿過：<code>補償器 Gc(f)</code> → <code>PWM/LLC功率級 Gp(f)</code> → <code>分壓取樣 H(f)</code>。
+      總開迴路增益是三個相乘：<i>T</i>(<i>f</i>) = <i>G</i><sub>c</sub>(<i>f</i>) · <i>G</i><sub>p</sub>(<i>f</i>) · <i>H</i>(<i>f</i>)。如果用線性倍數，相乘還要處理千倍到千分之一倍，畫起來極難看；一旦轉成分貝 (dB)：
+    </p>
+    <div class="math-box">
+Magnitude (dB) = 20 · log₁₀(|Gain|)
+Phase (度)     = ∠Gain  (以負角度表示延遲，例如 -90° 代表慢了 1/4 個週期)
+
+神奇的性質：
+  |T(f)|_dB = |Gc(f)|_dB + |Gp(f)|_dB + |H(f)|_dB   ← 兩張圖「上下垂直相加」就是總增益！
+  ∠T(f)     = ∠Gc(f)     + ∠Gp(f)     + ∠H(f)      ← 兩張圖「角度直接相加」就是總相位！
+    </div>
+    <p>
+      這就是為什麼你看懂波德圖後，調機就像玩拼接積木：看到受控體 <i>G</i><sub>p</sub> 在某個頻率不夠高，你就在補償器 <i>G</i><sub>c</sub> 的那個頻率「墊高幾 dB」；看到受控體掉太多角度，你就在補償器補「正角度」把總相位拉回來！
+    </p>
+
+    <div class="grid-2">
+      <div class="mini-card">
+        <h4>dB 快速心算對照表（不用按計算機）</h4>
+        <table style="margin:6px 0 0;">
+          <thead><tr><th>dB 值</th><th>實際放大倍率</th><th>實務意義</th></tr></thead>
+          <tbody>
+            <tr><td><code>+40 dB</code></td><td><code>100×</code></td><td>低頻高增益，穩態誤差極小</td></tr>
+            <tr><td><code>+20 dB</code></td><td><code>10×</code></td><td>常見中頻補償增益</td></tr>
+            <tr><td><code>+6 dB</code></td><td><code>≈ 2.0×</code></td><td>兩倍 / 建議 Gain Margin 下限</td></tr>
+            <tr><td><code>0 dB</code></td><td><code>1.0×</code></td><td><strong>交越頻率 <i>f</i><sub>c</sub> 的位置！</strong></td></tr>
+            <tr><td><code>-3 dB</code></td><td><code>0.707×</code></td><td><strong>濾波器截止頻率（功率少一半）</strong></td></tr>
+            <tr><td><code>-20 dB</code></td><td><code>0.1×</code></td><td>衰減到只剩 10%</td></tr>
+            <tr><td><code>-40 dB</code></td><td><code>0.01×</code></td><td>開關頻率雜訊強力抑制</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="mini-card">
+        <h4>斜率 (dB/decade) 代表什麼意思？</h4>
+        <p style="font-size:0.9rem;color:var(--text-muted);">
+          <strong>1 decade (十倍頻)</strong> = 頻率乘以 10（例如從 <code>100 Hz</code> 到 <code>1 kHz</code>）。
+        </p>
+        <ul style="font-size:0.89rem;color:var(--text-muted);margin-bottom:0;">
+          <li><strong><code>0 dB/dec</code>（水平線）</strong>：純比例增益 <i>K</i><sub>p</sub>，每個頻率放大倍率都一樣。</li>
+          <li><strong><code>-20 dB/dec</code></strong>：頻率每 × 10，增益變 1/10。通常伴隨 <strong>−90° 相位落後</strong>（一個積分器或一個單極點）。<strong>我們希望迴路 <i>T</i>(<i>f</i>) 在跨過 0 dB 附近維持這個斜率！</strong></li>
+          <li><strong><code>-40 dB/dec</code></strong>：頻率每 × 10，增益變 1/100。伴隨高達 <strong>−180° 相位落後</strong>（兩個極點，如 LC 諧振）。若用這個斜率直接跨過 0 dB，電源幾乎必震盪！</li>
+          <li><strong><code>+20 dB/dec</code></strong>：頻率每 × 10，增益 × 10（一個零點），會把相角往上拉 +90°。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTER 4: GM / PM -->
+  <section class="chapter" id="ch4">
+    <div class="chapter-head">
+      <span class="ch-tag tag-core">Chapter 04</span>
+      <h2>Gain Margin / Phase Margin 與數位控制的隱形殺手：延遲</h2>
+    </div>
+    <p>
+      為什麼「負回授」的電源會自己震盪起來？這是自動控制最核心的物理直覺。
+    </p>
+    <div class="callout rose">
+      <span class="callout-title">🔥 為什麼負回授會變成「正回授震盪」？</span>
+      假設有一個特定頻率的擾動訊號繞了迴路一圈：
+      <ol style="margin-bottom:0;">
+        <li>如果它延遲了 <strong>−180°</strong>（半個週期，波峰剛好變波谷，訊號乘上 −1）。</li>
+        <li>回到減法器 <code>e = Vref - Vfb</code> 時，減掉一個負號：<code>- (-1) = +1</code>，<strong>負回授瞬間翻臉變成正回授！</strong></li>
+        <li>如果這個頻率的總放大倍率 <strong>|<i>T</i>| ≥ 1 (0 dB)</strong>，每次繞一圈就越變越大（或永遠不停），輸出電壓就會產生劇烈震盪甚至炸機！</li>
+      </ol>
+    </div>
+
+    <div class="grid-2">
+      <div class="mini-card">
+        <h4>Phase Margin (PM，相位餘裕)</h4>
+        <p style="font-size:0.9rem;color:var(--text-muted);">
+          <strong>看法：</strong>先找上面增益圖跨過 <strong><code>0 dB</code></strong> 的頻率點（交越頻率 <i>f</i><sub>c</sub>），垂直往下看相位圖，看現在相位距離 <code>-180°</code> 還有多遠：
+        </p>
+        <div class="math-box">PM = 180° + ∠T(fc)   (例如 ∠T=-125° → PM = 55°)</div>
+        <ul style="font-size:0.88rem;color:var(--text-muted);margin-bottom:0;">
+          <li><strong>PM &lt; 30°：</strong>嚴重振鈴 (Ringing)、大 Overshoot，元件溫飄就可能發散。</li>
+          <li><strong>PM = 45° ~ 65°：</strong><strong>工業電源黃金甜蜜點</strong>（反應快又穩）。</li>
+          <li><strong>PM &gt; 75°：</strong>非常穩，但通常太慢（Over-damped，暫態電壓掉很深）。</li>
+        </ul>
+      </div>
+      <div class="mini-card">
+        <h4>Gain Margin (GM，增益餘裕)</h4>
+        <p style="font-size:0.9rem;color:var(--text-muted);">
+          <strong>看法：</strong>先找下面相位圖跨過 <strong><code>-180°</code></strong> 的頻率點（<i>f</i><sub>180</sub>），垂直往上看增益圖，看它已經低於 <code>0 dB</code> 多少：
+        </p>
+        <div class="math-box">GM = 0 dB - |T(f_180)|_dB  (例如 -12 dB → GM = +12 dB)</div>
+        <ul style="font-size:0.88rem;color:var(--text-muted);margin-bottom:0;">
+          <li><strong>GM &lt; 3 dB：</strong>極度危險！電容老化、溫度改變或負載一跳，增益微升一點點就觸及 <code>0 dB</code> 開始震盪。</li>
+          <li><strong>GM ≥ 6 ~ 10 dB：</strong>實務安全標準（LLC 常需要更大，因為 <i>V</i><sub>in</sub>/負載變化會讓廠增益漂移）。</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>🚨 韌體工程師必懂：數位控制為什麼比類比更容易掉相位？（ZOH 與計算延遲）</h3>
+    <p>
+      類比 OP-Amp 是即時反應（延遲幾乎為 0），但你的 MCU 韌體跑在離散時間裡，天生有兩段「純時間延遲」：
+    </p>
+    <ul>
+      <li><strong>計算與 PWM Shadow Register 更新延遲 (<i>T</i><sub>comp</sub>)：</strong>ADC 觸發轉換 → 進 ISR 算完補償器 → 寫入 PWM Period 暫存器 → 等到下一個 PWM 週期邊界才真正生效。這段延遲通常是 0.5 ~ 1.0 <i>T</i><sub>s</sub>。</li>
+      <li><strong>零階保持器 (ZOH, Zero-Order Hold)：</strong>在整個取樣週期 <i>T</i><sub>s</sub> 內，PWM 輸出值被「鎖住不變」直到下次中斷更新，這在頻域上等價於平均延遲了 <strong>0.5 <i>T</i><sub>s</sub></strong>！</li>
+    </ul>
+    <div class="math-box">
+總數位延遲 T_delay ≈ T_comp + 0.5 · Ts  (常見約 1.0 ~ 1.5 個 Ts)
+它會白白吃掉你的相位：  ΔPhase_delay (度) = -360° × f × T_delay
+
+舉例：如果你的控制頻率 fs = 100 kHz (Ts = 10 μs)，總延遲 1.5 Ts = 15 μs：
+  • 在 f = 2 kHz 時：損失 -360° × 2000 × 15e-6 = -10.8°  (小傷，可控)
+  • 在 f = 10 kHz 時：損失 -360° × 10000 × 15e-6 = -54.0° (直接吃掉一半 PM！)
+  • 這就是為什麼數位電源的頻寬 fc 通常不會超過 fs / 10 (最多 fs / 5)！
+    </div>
+
+    <!-- Interactive Margin & Delay Explorer -->
+    <div class="lab-box">
+      <div class="lab-header">
+        <span class="lab-title">🎛️ 互動實驗室：調整增益、第二極點與「韌體延遲」，看波德圖與負載階躍震盪！</span>
+      </div>
+      <div class="controls-grid">
+        <div class="ctrl-item">
+          <div class="ctrl-label"><span>開迴路增益 (推高 fc)</span><span class="ctrl-val" id="mGainVal">15.0 dB</span></div>
+          <input type="range" id="mGain" min="0" max="30" step="0.5" value="15">
+        </div>
+        <div class="ctrl-item">
+          <div class="ctrl-label"><span>高頻第二極點 fp2</span><span class="ctrl-val" id="mFp2Val">8.0 kHz</span></div>
+          <input type="range" id="mFp2" min="2" max="40" step="0.5" value="8">
+        </div>
+        <div class="ctrl-item">
+          <div class="ctrl-label"><span>相位補償零點 fz</span><span class="ctrl-val" id="mFzVal">10.0 kHz</span></div>
+          <input type="range" id="mFz" min="0.5" max="20" step="0.5" value="10">
+        </div>
+        <div class="ctrl-item">
+          <div class="ctrl-label"><span>韌體總延遲 (fs=100kHz)</span><span class="ctrl-val" id="mDlyVal">1.50 Ts (15.0μs)</span></div>
+          <input type="range" id="mDly" min="0" max="3" step="0.25" value="1.5">
+        </div>
+      </div>
+
+      <div class="metrics-bar" id="mMetrics">
+        <div class="metric-badge"><span>交越頻率 fc</span><strong id="mOutFc">--</strong></div>
+        <div class="metric-badge"><span>相位餘裕 PM</span><strong id="mOutPm">--</strong></div>
+        <div class="metric-badge"><span>相位交越 f_180</span><strong id="mOutF180">--</strong></div>
+        <div class="metric-badge"><span>增益餘裕 GM</span><strong id="mOutGm">--</strong></div>
+        <div class="metric-badge"><span>延遲吃掉相位 @fc</span><strong id="mOutDlyPh">--</strong></div>
+      </div>
+
+      <div class="grid-2" style="margin-top:8px;">
+        <div class="canvas-wrap">
+          <canvas id="marginBodeCanvas" height="310"></canvas>
+          <div class="hover-readout" id="marginBodeReadout">移動滑鼠到波德圖上查看該頻率點的增益與相位</div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="marginStepCanvas" height="310"></canvas>
+          <div class="hover-readout" id="marginStepReadout">閉迴路單位階躍響應 (觀察 PM 太小時的震盪振鈴！)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTER 5: POLE & ZERO -->
+  <section class="chapter" id="ch5">
+    <div class="chapter-head">
+      <span class="ch-tag tag-core">Chapter 05</span>
+      <h2>Pole（極點）與 Zero（零點）— 你的波德圖等化器旋鈕</h2>
+    </div>
+    <p>
+      把轉移函數寫成分數 <i>H</i>(<i>s</i>) = 分子 <i>N</i>(<i>s</i>) / 分母 <i>D</i>(<i>s</i>)：
+    </p>
+    <ul>
+      <li><strong>Zero (零點)</strong> = 讓<strong>分子 = 0</strong> 的根。它像「微分／提前預判」，把增益往上拉、把相位<strong>往前推（領先 +90°）</strong>。</li>
+      <li><strong>Pole (極點)</strong> = 讓<strong>分母 = 0</strong> 的根。它像「電容儲能／慣性濾波」，把高頻增益往下壓、把相位<strong>往後拖（落後 −90°）</strong>。</li>
+    </ul>
+
+    <table>
+      <thead>
+        <tr>
+          <th>元件名稱</th>
+          <th>S-Domain 數學形式</th>
+          <th>對 Magnitude 的影響</th>
+          <th>對 Phase 的影響</th>
+          <th>電源裡的物理化身</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>原點極點<br>(Integrator)</strong></td>
+          <td><code>1 / s</code></td>
+          <td>永遠以 <code>-20 dB/dec</code> 往右下斜，DC 增益衝到 <code>∞</code></td>
+          <td>恆定 <strong><code>-90°</code></strong></td>
+          <td>PI 控制器的 <code>Ki/s</code>（消除穩態誤差的功臣）</td>
+        </tr>
+        <tr>
+          <td><strong>實數極點<br>(LHP Pole)</strong></td>
+          <td><code>1 / (1 + s/ωp)</code></td>
+          <td><i>f</i> &lt; <i>f</i><sub>p</sub> 不變；<i>f</i> &gt; <i>f</i><sub>p</sub> 斜率多掉 <code>-20 dB/dec</code></td>
+          <td>在 <code>0.1 fp ~ 10 fp</code> 間掉 <strong><code>-90°</code></strong>（<i>f</i><sub>p</sub> 處掉 −45°）</td>
+          <td>RC 低通濾波器、補償器用來殺高頻雜訊的極點</td>
+        </tr>
+        <tr>
+          <td><strong>實數零點<br>(LHP Zero)</strong></td>
+          <td><code>1 + s/ωz</code></td>
+          <td><i>f</i> &lt; <i>f</i><sub>z</sub> 不變；<i>f</i> &gt; <i>f</i><sub>z</sub> 斜率多升 <code>+20 dB/dec</code></td>
+          <td>在 <code>0.1 fz ~ 10 fz</code> 間升 <strong><code>+90°</code></strong>（<i>f</i><sub>z</sub> 處升 +45°）</td>
+          <td>PI 的 <i>K</i><sub>p</sub> 轉折點、電容 ESR 零點、相位領先補償</td>
+        </tr>
+        <tr>
+          <td><strong>共軛雙極點<br>(Complex Poles)</strong></td>
+          <td><code>1 / (1 + 2ζ(s/ω₀) + (s/ω₀)²)</code></td>
+          <td><i>f</i> &gt; <i>f</i><sub>0</sub> 暴跌 <code>-40 dB/dec</code>；若阻尼 ζ 小會在 <i>f</i><sub>0</sub> 凸起尖峰</td>
+          <td>在 <i>f</i><sub>0</sub> 附近急降 <strong><code>-180°</code></strong></td>
+          <td>LC 輸出濾波器、<strong>LLC 諧振槽拍頻極點</strong></td>
+        </tr>
+        <tr>
+          <td><strong>右半平面零點<br>(RHP Zero)</strong></td>
+          <td><code>1 - s/ωz</code> <span style="color:var(--rose);">(注意是減號!)</span></td>
+          <td><i>f</i> &gt; <i>f</i><sub>z</sub> 斜率升 <code>+20 dB/dec</code>（跟一般零點一樣）</td>
+          <td>相位竟然<strong>狂掉 <code>-90°</code></strong>！（非最小相位系統）</td>
+          <td>Boost / Flyback DCM/CCM 儲能延遲效應（頻寬不能跨過它）</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>S 平面「左半邊」vs Z 平面「單位圓內」（為什麼 |<i>z</i>| &lt; 1 才穩定？）</h3>
+    <p>
+      很多軟體工程師看 Z 平面只看到一個圓圈很困惑。其實只要記住 <i>z</i> = <i>e</i><sup><i>sT</i><sub>s</sub></sup>：
+    </p>
+    <div class="math-box">
+令極點 s = σ + jω。如果極點「左半邊穩定」，代表 σ &lt; 0（隨時間指數衰減 e^(σt) → 0）。
+代入 z = e^((σ + jω)·Ts) = e^(σ·Ts) · e^(jω·Ts)：
+  • 半徑 |z| = e^(σ·Ts)：因為 σ &lt; 0，所以 e^(負數) 永遠嚴格小於 1 → 極點必須在「單位圓裡面 |z| &lt; 1」！
+  • 極點剛好在 z = +1 (半徑=1, 角度=0°)：對應 s = 0 → 就是我們的純積分器 (PI 的 1/(1 - z⁻¹))！
+  • 極點在 z = -0.8 (負實軸)：代表每次中斷都會正負翻號震盪一次 (f = fs/2 奈奎斯特頻率振鈴)！
+    </div>
+
+    <!-- Interactive Pole-Zero Playground -->
+    <div class="lab-box">
+      <div class="lab-header">
+        <span class="lab-title">🎯 互動遊樂場：極零點配置與 Z 平面單位圓即時連動</span>
+        <span style="font-size:0.82rem;color:var(--text-light);">勾選或滑動極零點，同時看左邊波德圖變化與右邊 Z 平面位置</span>
+      </div>
+      <div class="btn-row" id="pzChecks" style="gap:10px;">
+        <label class="pill-btn active" style="display:inline-flex;align-items:center;gap:6px;"><input type="checkbox" id="pzOriginP" checked> 原點極點 (積分器 1/s)</label>
+        <label class="pill-btn active" style="display:inline-flex;align-items:center;gap:6px;"><input type="checkbox" id="pzZ1On" checked> 實數零點 fz1</label>
+        <label class="pill-btn active" style="display:inline-flex;align-items:center;gap:6px;"><input type="checkbox" id="pzP1On" checked> 實數極點 fp1</label>
+        <label class="pill-btn" style="display:inline-flex;align-items:center;gap:6px;"><input type="checkbox" id="pzRhpOn"> 體驗右半平面零點 RHPZ (觀察相位暴跌!)</label>
+      </div>
+      <div class="controls-grid">
+        <div class="ctrl-item">
+          <div class="ctrl-label"><span>取樣頻率 fs</span><span class="ctrl-val" id="pzFsVal">100 kHz</span></div>
+          <input type="range" id="pzFs" min="20" max="200" step="10" value="100">
+        </div>
+        <div class="ctrl-item">
+          <div class="ctrl-label"><span>零點 fz1</span><span class="ctrl-val" id="pzFz1Val">1.0 kHz</span></div>
+          <input type="range" id="pzFz1" min="0.1" max="20" step="0.1" value="1.0">
+        </div>
+        <div class="ctrl-item">
+          <div class="ctrl-label"><span>極點 fp1</span><span class="ctrl-val" id="pzFp1Val">10 kHz</span></div>
+          <input type="range" id="pzFp1" min="1" max="45" step="0.5" value="10">
+        </div>
+        <div class="ctrl-item">
+          <div class="ctrl-label"><span>RHPZ 頻率 (若開啟)</span><span class="ctrl-val" id="pzRhpVal">8 kHz</span></div>
+          <input type="range" id="pzRhp" min="1" max="30" step="0.5" value="8">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="canvas-wrap">
+          <canvas id="pzBodeCanvas" height="290"></canvas>
+          <div class="hover-readout" id="pzBodeReadout">移動滑鼠查看波德圖數值</div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="pzMapCanvas" height="290"></canvas>
+          <div class="hover-readout" id="pzMapReadout">Z 平面：× 為極點 (Poles)，○ 為零點 (Zeros)；綠圓內 |z|&lt;1 為穩定區</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTER 6: PI vs 2P2Z vs 3P3Z -->
+  <section class="chapter" id="ch6">
+    <div class="chapter-head">
+      <span class="ch-tag tag-core">Chapter 06</span>
+      <h2>補償器的演化：從 PI 到 2P2Z 到 3P3Z（看懂每一型的波德圖）</h2>
+    </div>
+    <p>
+      什麼叫「補償器 (Compensator)」？概念很簡單：<strong>Power Stage (受控體) 的波德圖是物理硬體決定的，你改不了（除非換電感電容），所以我們在 MCU 軟體裡串一個形狀互補的濾波器 <i>G</i><sub>c</sub>，把總開迴路 <i>T</i> = <i>G</i><sub>c</sub> · <i>G</i><sub>p</sub> 「整形 (Loop Shaping)」成理想樣子！</strong>
+    </p>
+
+    <h3>1. PI 控制器（數位為 1P1Z）的波德圖與致命傷</h3>
+    <p>
+      軟體工程師最熟悉的就是 PI：<code>u = Kp * e + Ki * ∫e dt</code>。把它寫成 S-domain 轉移函數：
+    </p>
+    <div class="math-box">
+G_PI(s) = Kp + Ki / s = Kp · (1 + ωz / s) = (Ki / s) · (1 + s / ωz)
+其中零點頻率： fz = Ki / (2π · Kp)
+    </div>
+    <p>看見了嗎？<strong>PI 本質上就是「1 個原點極點 + 1 個零點」！</strong>它的波德圖特徵非常鮮明：</p>
+    <ul>
+      <li><strong>低頻區 (<i>f</i> ≪ <i>f</i><sub>z</sub>)：</strong>由積分器 <i>K</i><sub>i</sub> / <i>s</i> 主導，以 <code>-20 dB/dec</code> 往左上方衝高，相位在 <strong>−90°</strong>。這讓穩態誤差為 0。</li>
+      <li><strong>轉折區 (<i>f</i> ≈ <i>f</i><sub>z</sub>)：</strong>零點開始發威，斜率折平，相位從 −90° 慢慢回升到 −45° 再趨近 0°。</li>
+      <li><strong>高頻區 (<i>f</i> ≫ <i>f</i><sub>z</sub>)：</strong>增益變成一條<strong>平坦的水平線 20·log<sub>10</sub>(<i>K</i><sub>p</sub>)</strong>，相位維持 0°。</li>
+    </ul>
+    <div class="callout rose">
+      <span class="callout-title">🚫 為什麼交換式電源 (尤其是 LLC) 很少「只用純 PI」？</span>
+      <ol style="margin-bottom:0;">
+        <li><strong>高頻完全不衰減！</strong>在 <i>f</i> ≫ <i>f</i><sub>z</sub> 之後，PI 增益永遠死死卡在 <i>K</i><sub>p</sub> 倍不降下來。如果開關紋波、ADC 雜訊或諧振槽高頻震盪混進來，PI 會直接把它乘上 <i>K</i><sub>p</sub> 倍送去抖動 PWM 週期！</li>
+        <li><strong>永遠給不出「正相位 (+Phase)」：</strong>PI 的相位最好也只能「回到 0°」（從 −90° 爬回 0°），如果受控體（例如雙極點 LC 或 LLC 諧振槽）已經掉了 −160° 再加上數位延遲 −20°，PI 怎麼調都救不回足夠的 Phase Margin！</li>
+      </ol>
+    </div>
+
+    <h3>2. 2P2Z 控制器（類比 Type II ＝ PI + 1 個高頻低通極點）的波德圖</h3>
+    <p>
+      既然純 PI 的毛病是高頻不掉下來，那我們在 PI 後面<strong>多串一個高頻低通極點 <i>f</i><sub>p</sub></strong> 就好了！
+    </p>
+    <div class="math-box">
+S-domain (2P1Z / Type II)：
+  G_2P1Z(s) = (Ki / s) · (1 + s / ωz) / (1 + s / ωp)     [前提：fz &lt; fp]
+
+為什麼 S 域是「2極點 1零點 (2P1Z)」，寫成韌體卻叫「2P2Z」？
+  ★ 新手大困惑解密：
+  因為用 Tustin 離散化時，要把 s 換成 (2/Ts)·(1 - z⁻¹)/(1 + z⁻¹)。
+  分母多一個極點變成二次式 (1 + a₁z⁻¹ + a₂z⁻²)，分子乘上 (1 + z⁻¹) 也自動變成二次式 (b₀ + b₁z⁻¹ + b₂z⁻²)，
+  等價於在奈奎斯特頻率 fs/2 (z = -1) 多送了一個免費的零點來幫忙壓低雜訊，所以 Z-domain 係數永遠是 2P2Z！
+    </div>
+    <p><strong>2P2Z 波德圖長相：</strong>低頻 −20 dB/dec（積分） → 到 <i>f</i><sub>z</sub> 變平（相位往上拱成一個<strong>「相位山丘 Phase Bump」</strong>，在幾何中心 <i>f</i><sub>center</sub> = √(<i>f</i><sub>z</sub>·<i>f</i><sub>p</sub>) 達到最接近 0° 的值） → 過了 <i>f</i><sub>p</sub> 之後<strong>再度以 −20 dB/dec 往下掉</strong>，把開關紋波與高頻增益狠狠砍掉！</p>
+
+    <h3>3. 3P3Z 控制器（類比 Type III ＝ 2 個零點 + 3 個極點）的波德圖</h3>
+    <p>
+      當 Power Stage 有強烈雙極點（例如 LLC 諧振槽或無 ESR 衰減的純 MLCC 輸出電容），相位急跌 −180° 時，一個零點不夠用，就得在交越頻率附近放<strong>兩個零點 (<i>f</i><sub>z1</sub>, <i>f</i><sub>z2</sub>)</strong>，這時相位甚至能從 −90° 一口氣衝破 0° 變成<strong>正相角（最高接近 +90° 的正相移！）</strong>，然後高頻再靠<strong>兩個高頻極點 (<i>f</i><sub>p1</sub>, <i>f</i><sub>p2</sub>)</strong> 以 −20 dB/dec 或 −40 dB/dec 快速壓低。離散化後就是 <strong>3P3Z</strong>！
+    </p>
+
+    <!-- Interactive PI vs 2P2Z vs 3P3Z Comparator -->
+    <div class="lab-box">
+      <div class="lab-header">
+        <span class="lab-title">📊 互動對比圖：同台看懂 PI (1P1Z) vs 2P2Z vs 3P3Z 的波德圖差異</span>
+      </div>
+      <div class="btn-row" id="compDemoBtns">
+        <button class="pill-btn active" data-show="all">三條一起疊加對比</button>
+        <button class="pill-btn" data-show="pi">只看 PI (1P1Z)</button>
+        <button class="pill-btn" data-show="2p2z">只看 2P2Z (Type II)</button>
+        <button class="pill-btn" data-show="3p3z">只看 3P3Z (Type III)</button>
+      </div>
+      <div class="controls-grid">
+        <div class="ctrl-item">
+          <div class="ctrl-label"><span>中頻基準增益 Kp</span><span class="ctrl-val" id="c6KpVal">2.0</span></div>
+          <input type="range" id="c6Kp" min="0.2" max="10" step="0.2" value="2.0">
+        </div>
+        <div class="ctrl-item">
+          <div class="ctrl-label"><span>第一零點 fz1 (PI 轉折)</span><span class="ctrl-val" id="c6Fz1Val">0.6 kHz</span></div>
+          <input type="range" id="c6Fz1" min="0.1" max="5" step="0.1" value="0.6">
+        </div>
+        <div class="ctrl-item">
+          <div class="ctrl-label"><span>第二零點 fz2 (僅 3P3Z)</span><span class="ctrl-val" id="c6Fz2Val">2.0 kHz</span></div>
+          <input type="range" id="c6Fz2" min="0.3" max="10" step="0.1" value="2.0">
+        </div>
+        <div class="ctrl-item">
+          <div class="ctrl-label"><span>高頻極點 fp1 / fp2</span><span class="ctrl-val" id="c6FpVal">12 / 24 kHz</span></div>
+          <input type="range" id="c6Fp" min="3" max="35" step="0.5" value="12">
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="compCompareCanvas" height="320"></canvas>
+        <div class="hover-readout" id="compCompareReadout">觀察重點：PI (藍) 高頻變平不降；2P2Z (綠) 高頻往下收斂；3P3Z (橘) 相位能衝破 0° 提供正相位補貼！</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTER 7: BODE TO Z-DOMAIN -->
+  <section class="chapter" id="ch7">
+    <div class="chapter-head">
+      <span class="ch-tag tag-fw">Chapter 07</span>
+      <h2>波德圖上的頻率點，如何精準換算成 Z-Domain 韌體係數？</h2>
+    </div>
+    <p>
+      這章解決工程師最常卡住的轉換問題：<strong>「我已經知道要在波德圖 <i>f</i><sub>z</sub> = 800 Hz 補零點、<i>f</i><sub>p</sub> = 15 kHz 補極點、增益要 <i>K</i>，但到底怎麼算成 C 語言裡的 <code>b0, b1, b2, a1, a2</code>？」</strong>
+    </p>
+
+    <h3>四步驟標準轉換 SOP（以 Tustin 雙線性轉換為例）</h3>
+    <ol>
+      <li><strong>確定控制取樣週期：</strong> <i>T</i><sub>s</sub> = 1 / <i>f</i><sub>s</sub>（例如 <i>f</i><sub>s</sub> = 100 kHz ⇒ <i>T</i><sub>s</sub> = 10<sup>−5</sup> s）。</li>
+      <li><strong>把波德圖頻率換成角頻率：</strong> ω<sub>z</sub> = 2π<i>f</i><sub>z</sub>、ω<sub>p</sub> = 2π<i>f</i><sub>p</sub>。
+        <span style="color:var(--text-light);font-size:0.9rem;">（進階：若 <i>f</i><sub>p</sub> &gt; <i>f</i><sub>s</sub> / 6，可做 Pre-warp：ω<sub>pw</sub> = (2/<i>T</i><sub>s</sub>)·tan(π<i>f</i>/<i>f</i><sub>s</sub>) 抵銷 Tustin 高頻壓縮）</span>
+      </li>
+      <li><strong>寫出連續域 <i>G</i><sub>c</sub>(<i>s</i>)，代入 <i>s</i> = (2/<i>T</i><sub>s</sub>)·(1 − <i>z</i><sup>−1</sup>)/(1 + <i>z</i><sup>−1</sup>)：</strong>化簡整理分子 <i>z</i><sup>−k</sup> 與分母 <i>z</i><sup>−k</sup>（把常數項正規化讓 <i>a</i><sub>0</sub> = 1）。</li>
+      <li><strong>直接帶入差分方程寫進 C 語言 ISR！</strong></li>
+    </ol>
+
+    <div class="grid-2">
+      <div class="mini-card">
+        <h4>公式速查 A：PI (1P1Z) Tustin 公式</h4>
+        <div class="math-box">
+已知 Kp 與 fz (或 Ki = 2π·fz·Kp)：
+  b₀ =  Kp + 0.5 · Ki · Ts
+  b₁ = -Kp + 0.5 · Ki · Ts
+  a₁ = -1.0
+
+實務更推薦「並聯式防飽合寫法」：
+  p = Kp * e;
+  i += (0.5f * Ki * Ts) * (e + e_prev);  // 等價 Tustin!
+  // 隨時可對 i 做 clamp，不怕風車效應！
+        </div>
+      </div>
+      <div class="mini-card">
+        <h4>公式速查 B：2P2Z (PI + 單高頻極點 fp)</h4>
+        <div class="math-box">
+G(s) = (Kp + Ki/s) · 1 / (1 + s/ωp)
+令 c = 2/Ts, ωz = 2π·fz, ωp = 2π·fp：
+分子(先由PI乘進來)與分母展開後歸一化，
+即可得 b₀, b₁, b₂ 與 a₁, a₂，滿足：
+  y[n] = b₀e[n] + b₁e[n-1] + b₂e[n-2]
+       - a₁y[n-1] - a₂y[n-2]
+        </div>
+      </div>
+    </div>
+
+    <div class="callout amber">
+      <span class="callout-title">⚠️ 韌體界頭號地雷：<code>+a₁</code> 還是 <code>-a₁</code> 的正負號慣例！</span>
+      看前輩程式碼或抄 MATLAB 係數時，一定要先看 ISR 那一行是寫 <strong>減號</strong> 還是 <strong>加號</strong>！
+      <ul style="margin-bottom:0;">
+        <li><strong>教科書 / MATLAB / Python 標準慣例：</strong>分母寫 1 + <i>a</i><sub>1</sub><i>z</i><sup>−1</sup> + <i>a</i><sub>2</sub><i>z</i><sup>−2</sup>，所以移項到右邊運算式時要寫 <strong><code>- a1*y1 - a2*y2</code></strong>（例如低通濾波器時算出的 <i>a</i><sub>1</sub> 通常是負數如 <code>-1.024</code>）。</li>
+        <li><strong>部分 DSP 函式庫 (如 TI C2000 DCL DF22)：</strong>為了省掉減號指令，在程式裡直接寫 <code>+ a1*y1 + a2*y2</code>，但<strong>資料結構裡存的 <i>a</i><sub>1</sub> 已經先乘過 −1 變號了</strong>！若沒注意這點直接把 MATLAB 算出來的負數填進去，迴路立刻變正回授炸機！</li>
+      </ul>
+    </div>
+
+    <!-- Interactive Bode to Z-domain Calculator -->
+    <div class="lab-box">
+      <div class="lab-header">
+        <span class="lab-title">🧮 即時換算器：輸入波德圖極零點頻率 → 產出 Z-Domain 係數與 C Code（含 S vs Z 疊圖驗證）</span>
+      </div>
+      <div class="btn-row" id="calcTypeBtns">
+        <button class="pill-btn active" data-type="pi">PI (1P1Z)</button>
+        <button class="pill-btn" data-type="2p2z">2P2Z (Type II: PI + fp)</button>
+        <button class="pill-btn" data-type="3p3z">3P3Z (Type III)</button>
+      </div>
+      <div class="controls-grid">
+        <div class="ctrl-item">
+          <div class="ctrl-label"><span>取樣頻率 fs (kHz)</span></div>
+          <input type="number" id="calcFs" value="100" min="10" max="500" step="5">
+        </div>
+        <div class="ctrl-item">
+          <div class="ctrl-label"><span>中頻比例增益 Kp</span></div>
+          <input type="number" id="calcKp" value="1.5" min="0.01" max="100" step="0.1">
+        </div>
+        <div class="ctrl-item">
+          <div class="ctrl-label"><span>零點 fz1 (Hz)</span></div>
+          <input type="number" id="calcFz1" value="800" min="10" max="20000" step="50">
+        </div>
+        <div class="ctrl-item" id="calcFz2Box">
+          <div class="ctrl-label"><span>第二零點 fz2 (Hz)</span></div>
+          <input type="number" id="calcFz2" value="2000" min="10" max="40000" step="100">
+        </div>
+        <div class="ctrl-item" id="calcFp1Box">
+          <div class="ctrl-label"><span>極點 fp1 (Hz)</span></div>
+          <input type="number" id="calcFp1" value="15000" min="100" max="100000" step="500">
+        </div>
+        <div class="ctrl-item" id="calcFp2Box">
+          <div class="ctrl-label"><span>第二極點 fp2 (Hz)</span></div>
+          <input type="number" id="calcFp2" value="25000" min="100" max="100000" step="500">
+        </div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label style="font-size:0.86rem;font-weight:600;cursor:pointer;">
+          <input type="checkbox" id="calcPrewarp"> 啟用 Pre-warped Tustin（高頻接近 fs/2 時精準校準轉折頻率）
+        </label>
+      </div>
+      <div class="grid-2">
+        <div class="canvas-wrap">
+          <canvas id="calcBodeCanvas" height="295"></canvas>
+          <div class="hover-readout" id="calcBodeReadout">實線：數位 Z-domain (Tustin)；虛線：類比 S-domain（觀察靠近 Nyquist fs/2 時的彎曲壓縮！）</div>
+        </div>
+        <div>
+          <pre style="margin:0;height:100%;min-height:295px;"><code id="calcCodeOut"></code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTER 8: 3-PHASE LLC DEEP DIVE -->
+  <section class="chapter" id="ch8">
+    <div class="chapter-head">
+      <span class="ch-tag tag-llc">Chapter 08 • 壓軸實戰</span>
+      <h2>你的三相交錯式 LLC：為什麼前輩寫「PI + High Stop Filter = 3P3Z」？</h2>
+    </div>
+    <p>
+      現在把前面學到的全部拼圖組裝起來，直接面對你手上這顆 <strong>3 相交錯式 LLC + 週期控制 (0 ~ 1) + PI 串流 High Stop Filter</strong> 的架構！
+    </p>
+
+    <h3>8.1 為什麼 3 相 LLC 的受控體 (Plant) 比 Buck 難搞得多？</h3>
+    <ul>
+      <li><strong>不是調 Duty，而是調「開關頻率（靠週期 TBPRD）」：</strong>固定 Duty ≈ 50%，靠改變頻率 <i>f</i><sub>sw</sub> 來改變諧振槽的分壓增益 <i>M</i>(<i>f</i><sub>sw</sub>/<i>f</i><sub>r</sub>)。</li>
+      <li><strong>週期 vs 電壓的極性關係（超重要！）：</strong>在電感區（ZVS 安全區，<i>f</i><sub>sw</sub> ≥ <i>f</i><sub>r2</sub>），<strong>頻率越低 → 週期 <i>T</i><sub>sw</sub> 越大 → 輸出電壓 <i>V</i><sub>out</sub> 越高！</strong><br>
+        這剛好跟週期暫存器成<strong>正相關</strong>：若你把 <code>u = 0</code> 對應最小週期 <i>T</i><sub>min</sub>（最高頻），<code>u = 1</code> 對應最大週期 <i>T</i><sub>max</sub>（最低頻），則 <i>u</i> ↑ ⇒ <i>T</i><sub>sw</sub> ↑ ⇒ <i>f</i><sub>sw</sub> ↓ ⇒ <i>V</i><sub>out</sub> ↑，<strong>增益為正</strong>！配標準誤差 <code>e = Vref - Vfb</code> 就能穩定負回授。</li>
+      <li><strong>非線性且會隨負載與 <i>V</i><sub>in</sub> 大幅飄移：</strong>
+        <ul>
+          <li><strong>高壓輕載時 (<i>f</i><sub>sw</sub> ≫ <i>f</i><sub>r</sub>)：</strong><i>M</i>(<i>f</i><sub>n</sub>) 曲線較平緩，輸出 RC 極點頻率 <i>f</i><sub>p,RC</sub> = 1 / (2π<i>R</i><sub>L</sub><i>C</i><sub>out</sub>) 很低，整體增益小、頻寬容易縮掉，還可能有 ZVS 邊界或 Burst 需求。</li>
+          <li><strong>低壓重載時 (<i>f</i><sub>sw</sub> ≈ <i>f</i><sub>r</sub>)：</strong><i>M</i>(<i>f</i><sub>n</sub>) 曲線陡峭、直流增益暴漲，同時諧振槽的<strong>雙極點（拍頻效應 Beat-Frequency Pole）</strong>會往下移到中頻區，急劇拉掉相位！</li>
+          <li><strong>而且頻率轉週期的微分成反比：</strong><i>f</i><sub>sw</sub> = 1/<i>T</i><sub>sw</sub> ⇒ <i>df</i><sub>sw</sub>/<i>dT</i><sub>sw</sub> = −<i>f</i><sub>sw</sub><sup>2</sup>！同一格 <code>Δu</code> 在高頻區能掃動很多 kHz，在低頻區掃動較少 kHz。</li>
+        </ul>
+      </li>
+      <li><strong>3 相交錯式的現實紋波：</strong>理論上三相錯開 120° 會讓電容紋波抵銷並推高到 3<i>f</i><sub>sw</sub> (或全波整流 6<i>f</i><sub>sw</sub>)，但實務上三組諧振電感 <i>L</i><sub>r</sub>、電容 <i>C</i><sub>r</sub> 有公差，會造成些許不均流，產生殘留的 <strong><i>f</i><sub>sw</sub>、2<i>f</i><sub>sw</sub> 紋波</strong>，前端若接 PFC 還會有 <strong>100/120 Hz 紋波</strong>。</li>
+    </ul>
+
+    <h3>8.2 拆解前輩的架構：<code>High Stop Filter (2P2Z)</code> → <code>PI (1P1Z)</code> ＝ <code>3P3Z</code></h3>
+    <p>先看數學次數就一目了然：</p>
+    <div class="math-box">
+High Stop Filter (Biquad)： 2 個極點           + 2 個零點            = 2P2Z  (先吃誤差 e[n])
+PI 控制器 (Tustin)：         1 個極點 (z=1積分) + 1 個零點            = 1P1Z  (接續算最終輸出 u[n])
+─────────────────────────────────────────────────────────────────────────────
+兩者串接相乘 H_total(z) = H_HSF(z) · H_PI(z)： (2+1)P (2+1)Z        = 3P3Z！
+    </div>
+
+    <h4>那前輩程式碼裡的「High Stop Filter (HSF)」到底是哪一種 2P2Z？</h4>
+    <p>在工業界電源韌體裡，「High Stop Filter」通常指以下三種 <strong>DC 增益＝1 (0 dB)</strong> 的 2P2Z Biquad 之一（文章最後面有附<strong>程式碼係數反推工具</strong>，你明天把前輩的 <code>b0, b1, b2, a1, a2</code> 輸進去就立刻知道是哪一種！）：</p>
+    <div class="grid-3">
+      <div class="mini-card">
+        <h4>型態 A：二階低通濾波器 (2nd-Order LPF)</h4>
+        <p style="font-size:0.88rem;color:var(--text-muted);">
+          <i>H</i>(<i>s</i>) = ω<sub>0</sub><sup>2</sup> / (<i>s</i><sup>2</sup> + 2ζω<sub>0</sub><i>s</i> + ω<sub>0</sub><sup>2</sup>)。<br>
+          過了截止頻率 <i>f</i><sub>0</sub> 之後以 <strong>−40 dB/dec</strong> 強力砍掉所有高頻增益，專治高頻雜訊、開關紋波與提升 Gain Margin。
+        </p>
+      </div>
+      <div class="mini-card">
+        <h4>型態 B：Type III 拆出來的 2P1Z（Lead + 雙高頻極點）</h4>
+        <p style="font-size:0.88rem;color:var(--text-muted);">
+          <i>H</i>(<i>s</i>) = (1 + <i>s</i>/ω<sub>z2</sub>) / [(1 + <i>s</i>/ω<sub>p1</sub>)(1 + <i>s</i>/ω<sub>p2</sub>)]。<br>
+          把整個 Type III (3P2Z) 的「第一極零點」分給後面的 PI，剩下的「1 個領先零點 + 2 個高頻壓抑極點」全包進這顆 2P2Z 裡，兼顧<strong>補相位 + 砍高頻</strong>！
+        </p>
+      </div>
+      <div class="mini-card">
+        <h4>型態 C：陷波器 / 帶阻 + 低通 (Notch + LPF)</h4>
+        <p style="font-size:0.88rem;color:var(--text-muted);">
+          <i>H</i>(<i>s</i>) = [1 + 2ζ<sub>z</sub>(<i>s</i>/ω<sub>z</sub>) + (<i>s</i>/ω<sub>z</sub>)<sup>2</sup>] / [1 + 2ζ<sub>p</sub>(<i>s</i>/ω<sub>p</sub>) + (<i>s</i>/ω<sub>p</sub>)<sup>2</sup>]。<br>
+          在某個特定高頻共振點（如拍頻峰值或相間紋波頻率）挖一個超深凹洞 (-20~-30 dB)，同時讓高頻衰減。
+        </p>
+      </div>
+    </div>
+
+    <h4>為什麼前輩不直接寫一顆大 3P3Z，而要設計成「先進 HSF 再串 PI」？四大工程絕招！</h4>
+    <ol>
+      <li><strong>最完美的 Anti-Windup（抗積分飽和）與 <code>[0, 1]</code> 限幅，且 HSF 狀態不需煩惱偏壓！</strong><br>
+        因為 <strong>PI 擺在最末級、直接面對最終輸出 <code>u ∈ [0, 1]</code></strong>：
+        <ul>
+          <li><strong>HSF 吃的是以 0 為中心的誤差 <code>e[n]</code>：</strong>穩態時 <code>e = 0</code>，所以 HSF 內部狀態 <code>d1, d2</code> 自然收斂為 <code>0</code>！就算開機或負載飽和，HSF 永遠線性穩定、不會飽和也沒有 Windup 問題，無擾切換 (Bumpless Transfer) 只要把 PI 的積分器設為當前工作點 <code>u0</code> 就搞定！</li>
+          <li><strong>PI 直接在最後一關做 <code>[0, 1]</code> Clamp 與抗飽和：</strong>不用像單一顆 3P3Z 那樣去反推三階歷史記憶 <code>y1, y2, y3</code>，只要在 PI 夾住 <code>integ</code> 就完美消除過衝！</li>
+        </ul>
+      </li>
+      <li><strong>先把高頻雜訊攔在 <i>K</i><sub>p</sub> 門外，兼顧保護 LLC 變壓器不偏磁！</strong><br>
+        如果先跑 PI，ADC 取樣到的 <i>f</i><sub>sw</sub> / 2<i>f</i><sub>sw</sub> 紋波會先被 <i>K</i><sub>p</sub> 放大；<strong>先進 HSF 再進 PI (<code>Error → HSF → PI → Clamp[0,1] → TBPRD</code>)</strong> 的好處是：誤差上的高頻紋波與瞬間突波在進入 <i>K</i><sub>p</sub> 之前就先被 HSF 削平，因此經過 <i>K</i><sub>p</sub> 和積分器後出來的 PWM 週期指令一樣是滑順的，不會讓 LLC 週期單週期暴跳造成變壓器<strong>伏秒不平衡 (Flux Imbalance)</strong> 與諧振電流尖峰！<br>
+        <span style="font-size:0.88rem;color:var(--text-light);">（數學驗證：在小訊號線性區，<i>G</i><sub>HSF</sub>(<i>z</i>)·<i>G</i><sub>PI</sub>(<i>z</i>) ＝ <i>G</i><sub>PI</sub>(<i>z</i>)·<i>G</i><sub>HSF</sub>(<i>z</i>)，兩者對波德圖來說<strong>百分之百完全相等</strong>；但「先進 HSF 再進 PI」在大訊號限幅與抗雜訊實作上更乾淨！）</span></li>
+      <li><strong>必須特別注意：HSF 的直流 (DC) 增益建議嚴格正規化為 <code>1.0</code>！</strong><br>
+        因為 HSF 站在 PI 前面，穩態時 <code>e_filt = DC_gain × e</code>。只要讓 HSF 的 DC 增益 <code>(b0+b1+b2)/(1+a1+a2) = 1.0</code>，那麼 <i>K</i><sub>p</sub> 與 <i>K</i><sub>i</sub> 在波德圖上的物理意義就完全不會被放大或縮小，調機直覺滿分。</li>
+      <li><strong>浮點/定點數數值穩定度高 ＋ 實驗室調機超直覺：</strong>把三階拆成「二階 Biquad + 一階 PI」，避免了 <code>1 + a1 z⁻¹ + a2 z⁻² + a3 z⁻³</code> 的高階多項式係數敏感問題；上機量波德圖時，想拉高頻寬就改 <code>Kp, Ki</code>，想砍高頻震盪/提升 GM 就改 <code>HSF</code>！</li>
+    </ol>
+
+    <!-- 8.3 FULL UNITS & SCALING -->
+    <h3 id="ch8-units">8.3 終極解密：從「波德圖頻率點」到「輸出維持 0 ~ 1 對應週期」，到底是怎麼換算的？</h3>
+    <p>
+      這是課本幾乎沒講清楚、也是軟體工程師最困惑的問題：<br>
+      <strong>「我看波德圖要在某頻率補 +12 dB (4倍) 或補極零點，那這個增益跟補償量算進程式裡，為什麼輸出還會剛好落在 0 ~ 1？不會乘了 4 倍就爆表超過 1 嗎？」</strong>
+    </p>
+
+    <div class="callout emerald">
+      <span class="callout-title">✅ 破除迷思：波德圖的增益，乘的不是 <i>V</i><sub>ref</sub>，而是「微小的誤差 <i>e</i>」！</span>
+      假設目標電壓 <i>V</i><sub>out</sub> = 48 V（正規化 <code>V_ref_pu = 0.8</code>），在目前輸入電壓與負載下，物理上剛好需要 <code>u = 0.58</code>（對應某個 <i>T</i><sub>sw</sub>）才能穩在 48 V。
+      <ul>
+        <li><strong>穩態時：</strong>因為有最末級 PI 的積分器，它會一路累積直到 <code>V_out = 48.0 V</code>，此時<strong>誤差 <code>e = 0</code> → 經過 HSF 後 <code>e_filt = 0</code></strong>！<br>
+          所以不管你的 <i>K</i><sub>p</sub> 是 <code>1.5</code> 還是 <code>20</code>、DC 增益是 <code>+60 dB</code> 還是無限大：<br>
+          <code>u_steady = Kp × 0 + Integrator_State = 0 + 0.58 = 0.58</code>！<strong>穩態輸出 <code>u</code> 完全由電源硬體的工作點決定，跟波德圖增益無關！</strong></li>
+        <li><strong>暫態發生時（例如負載突增，<i>V</i><sub>out</sub> 瞬間掉 0.6 V → 誤差 <code>e = +0.01 pu</code>）：</strong><br>
+          此時 <code>e</code> 先經過 HSF（濾掉突波毛刺，DC 與中低頻增益 ≈ 1），再交給 PI 給出 +12 dB (4×) 的反應量，也只是讓 <i>u</i> 在原本的 <code>0.58</code> 上面疊加 <code>4 × 0.01 = +0.04</code> → 暫時變成 <code>0.62</code> 把電壓拉回來，依然安穩待在 <code>0 ~ 1</code> 裡面！</li>
+        <li><strong>極端大訊號時（開機或短路）：</strong>誤差真的很大可能算超過 <code>1.0</code> 或小於 <code>0.0</code>，這時就靠最末級 PI 的 <strong>Clamp [0, 1] + Anti-Windup</strong> 把它鎖死在安全週期範圍內（同時保護 LLC 不會掉出 ZVS 電感區）。</li>
+      </ul>
+    </div>
+
+    <h4>完整物理單位與正規化鏈條（分段看懂每一關的輸入、輸出與放大倍率）</h4>
+    <p>
+      把訊號繞迴路一圈拆成四個獨立關卡，每一關只做一次單位轉換，最後所有單位會剛好消掉、變成波德圖上的無因次倍率：
+    </p>
+
+    <div class="grid-2" style="grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));">
+      <div class="mini-card">
+        <h4>第 1 關：電壓回授正規化 (<i>K</i><sub>sense</sub>)</h4>
+        <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:8px;">
+          <strong>輸入：</strong>真實輸出電壓 <i>V</i><sub>out</sub>（單位：<code>V</code>）<br>
+          <strong>輸出：</strong>正規化回授值 <code>V_fb_pu</code>（單位：<code>pu</code>，範圍 <code>0 ~ 1</code>）
+        </p>
+        <div class="math-box" style="margin:6px 0;white-space:pre-line;">V_fb_pu = ADC_raw / ADC_max = V_out / V_fullscale
+放大倍率 K_sense = 1 / V_fullscale  [單位: pu / V]</div>
+        <p style="font-size:0.86rem;color:var(--teal);margin-bottom:0;">
+          <strong>實例：</strong>若 ADC 滿刻度 4095 對應 <code>60 V</code>，目標 <code>48 V</code> 就是 <code>V_ref_pu = 48/60 = 0.80</code>。當 <i>V</i><sub>out</sub> 掉了 <code>0.6 V</code>，<code>V_fb_pu</code> 會掉 <code>0.6 / 60 = 0.01 pu</code>。
+        </p>
+      </div>
+
+      <div class="mini-card">
+        <h4>第 2 關：韌體補償器 <code>HSF → PI</code> (<i>G</i><sub>comp</sub>)</h4>
+        <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:8px;">
+          <strong>輸入：</strong>誤差 <code>e = V_ref_pu - V_fb_pu</code>（單位：<code>pu</code>）<br>
+          <strong>輸出：</strong>控制指令 <code>u ∈ [0, 1]</code>（單位：<code>pu</code>）
+        </p>
+        <div class="math-box" style="margin:6px 0;white-space:pre-line;">e_filt[n] = HSF( e[n] )          (2P2Z, DC 增益 = 1.0)
+u[n]      = PI( e_filt[n] )      (含 Clamp [0,1] + Anti-Windup)
+放大倍率 G_comp(f) = HSF(f)·PI(f) [單位: pu / pu，純倍率]</div>
+        <p style="font-size:0.86rem;color:var(--teal);margin-bottom:0;">
+          <strong>實例：</strong>因為輸入輸出都是 <code>pu</code>，這關的倍率就是你在波德圖上設計的 <i>G</i><sub>c</sub>(<i>f</i>)！若某頻率增益為 <code>+12 dB (4×)</code>，<code>0.01 pu</code> 的誤差就會讓 <code>u</code> 變動 <code>0.04 pu</code>。
+        </p>
+      </div>
+
+      <div class="mini-card">
+        <h4>第 3 關：<code>0 ~ 1</code> 映射 PWM 週期與頻率 (<i>K</i><sub>pwm</sub>)</h4>
+        <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:8px;">
+          <strong>輸入：</strong><code>u ∈ [0, 1]</code>（單位：<code>pu</code>）<br>
+          <strong>輸出：</strong>週期暫存器 <code>TBPRD</code> → 開關頻率 <i>f</i><sub>sw</sub>（單位：<code>Hz</code>）
+        </p>
+        <div class="math-box" style="margin:6px 0;white-space:pre-line;">PRD = PRD_min + u · (PRD_max − PRD_min)   [T_sw = PRD·T_clk]
+f_sw(u) = 1 / T_sw(u)
+靈敏度 df_sw / du = −f_sw² · (T_max − T_min) [單位: Hz / pu]</div>
+        <p style="font-size:0.86rem;color:var(--teal);margin-bottom:0;">
+          <strong>關鍵：</strong><code>u = 0</code> 對應最短週期（最高頻 <code>150 kHz</code>）；<code>u = 1</code> 對應最長週期（最低頻 <code>70 kHz</code>）。注意更新 <code>TBPRD</code> 時，Phase 2/3 相移 <code>PRD/3</code> 與 <code>2·PRD/3</code> 須用 Shadow 同步載入！
+        </p>
+      </div>
+
+      <div class="mini-card">
+        <h4>第 4 關：LLC 功率級 (<i>G</i><sub>vf</sub>) 與總迴路相乘</h4>
+        <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:8px;">
+          <strong>輸入：</strong>開關頻率變化 Δ<i>f</i><sub>sw</sub>（單位：<code>Hz</code>）<br>
+          <strong>輸出：</strong>輸出電壓變化 Δ<i>V</i><sub>out</sub>（單位：<code>V</code>）
+        </p>
+        <div class="math-box" style="margin:6px 0;white-space:pre-line;">LLC 頻率→電壓增益 G_vf(f)  [單位: V / Hz，電感區為負值]
+第 3 關負號 × 第 4 關負號 ＝ 正增益（u↑ → T_sw↑ → f_sw↓ → V_out↑）</div>
+        <p style="font-size:0.86rem;color:var(--teal);margin-bottom:0;">
+          <strong>把四關全部乘起來，單位剛好消光：</strong><br>
+          <code>T(f) = G_comp [pu/pu] × K_pwm [Hz/pu] × G_vf [V/Hz] × K_sense [pu/V]</code><br>
+          ＝ <strong>純無因次倍率 <code>[pu / pu]</code></strong>！
+        </p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <span class="callout-title">🔧 實驗室量測的省力真相：第 3 + 第 4 + 第 1 關不用自己分開算！</span>
+      當你用 FRA (Bode 100) 在實機上量測時，<code>K_pwm × G_vf × K_sense</code> 這三關全都被包進硬體受控體 <code>G_plant_pu(f)</code> 裡了。所以你只需要看「受控體波德圖 <code>G_plant_pu</code>」缺多少 dB 與幾度相位，直接換算成第 2 關補償器 <code>G_comp</code> 的參數即可！
+    </div>
+
+    <h3>8.4 實作流程 SOP：怎麼從波德圖算出 HSF + PI 參數？</h3>
+    <p>實務上通常有兩種情境，這裡給你完整的落地步驟：</p>
+    <div class="grid-2">
+      <div class="mini-card">
+        <h4>情境 A：你已經用儀器 (Bode 100 / FRA) 或模擬量出 Plant 曲線</h4>
+        <ol style="font-size:0.89rem;color:var(--text-muted);margin-bottom:0;">
+          <li>先跑一個<strong>保守慢速的純 PI</strong>（旁路 HSF，設 <code>b0=1, b1=b2=a1=a2=0</code> 使 <code>e_filt = e</code>），確認電源在空載/滿載都能安全穩壓。</li>
+          <li>用 FRA 注入小訊號量測開迴路 <i>T</i><sub>init</sub>(<i>f</i>)，除以你正在跑的 <i>G</i><sub>PI,init</sub>(<i>f</i>)，就能還原出<strong>包含 0~1 週期映射與 ADC 比例的真實受控體 <i>G</i><sub>plant,pu</sub>(<i>f</i>)</strong>！</li>
+          <li>決定目標交越頻率 <i>f</i><sub>c</sub>（數位 LLC 建議 1 kHz ~ 5 kHz，不超過 <i>f</i><sub>s</sub> / 10）。讀出該點的受控體增益 |<i>G</i><sub>plant</sub>|<sub>dB</sub> 與相位 ∠<i>G</i><sub>plant</sub>。</li>
+          <li><strong>定增益與 PI (Stage 2)：</strong>需要補償器在 <i>f</i><sub>c</sub> 提供 |<i>G</i><sub>c</sub>(<i>f</i><sub>c</sub>)|<sub>dB</sub> = −|<i>G</i><sub>plant</sub>(<i>f</i><sub>c</sub>)|<sub>dB</sub>。把 PI 零點 <i>f</i><sub>z1</sub> 設在 (0.2 ~ 0.4) × <i>f</i><sub>c</sub>；中頻增益 <i>K</i><sub>p</sub> ≈ 10<sup>|<i>G</i><sub>c</sub>(<i>f</i><sub>c</sub>)|<sub>dB</sub> / 20</sup>，<i>K</i><sub>i</sub> = 2π<i>f</i><sub>z1</sub><i>K</i><sub>p</sub>。</li>
+          <li><strong>配 High Stop Filter (Stage 1, 2P2Z)：</strong>
+            <ul>
+              <li>若只要壓制高頻雜訊與強化 GM（相位夠用）：用 <strong>2 階 LPF</strong>，截止頻率 <i>f</i><sub>stop</sub> 設在 (3 ~ 6) × <i>f</i><sub>c</sub>，確保它在 <i>f</i><sub>c</sub> 附近不會吃掉過多相位（若選 ζ = 0.707，<i>f</i><sub>stop</sub> = 5<i>f</i><sub>c</sub> 在 <i>f</i><sub>c</sub> 只吃約 −16°），同時把 <i>f</i><sub>s</sub> / 2 雜訊壓到極低！</li>
+              <li>若 <i>f</i><sub>c</sub> 處植物相位掉太深（需正相位補償）：把 HSF 設成 <strong>Lead + 2-Pole LPF (Type III 後半段)</strong>，把 <i>f</i><sub>z2</sub> 放在 (0.5 ~ 0.8) · <i>f</i><sub>c</sub> 幫忙抬相位，再把 <i>f</i><sub>p1</sub>, <i>f</i><sub>p2</sub> 放在 (3 ~ 8) · <i>f</i><sub>c</sub> 壓高頻。</li>
+              <li>最後把 HSF 的係數全部除以它的 DC 增益，<strong>強制讓 HSF 的 DC 增益 = 1.000</strong>，這樣才不會偷偷改掉後面 <i>K</i><sub>p</sub>, <i>K</i><sub>i</sub> 的實際倍率！</li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+      <div class="mini-card">
+        <h4>情境 B：你手上只有前輩寫好的一整組 3P3Z 係數，想拆成 HSF + PI</h4>
+        <p style="font-size:0.89rem;color:var(--text-muted);">
+          只要 3P3Z 裡有積分器（分母有個根在 <i>z</i> = 1），就一定能精確拆解：
+        </p>
+        <ol style="font-size:0.89rem;color:var(--text-muted);margin-bottom:0;">
+          <li>把 3P3Z 分母的 (1 − <i>z</i><sup>−1</sup>) 提出來給 PI；剩下的二次多項式 1 + <i>a</i><sub>1,h</sub><i>z</i><sup>−1</sup> + <i>a</i><sub>2,h</sub><i>z</i><sup>−2</sup> 給 HSF。</li>
+          <li>從 3P3Z 分子的三個零點中，挑出頻率最低（最接近 <i>z</i> = 1）的那個實數零點 (1 + <i>c</i><sub>1</sub><i>z</i><sup>−1</sup>) 分給 PI；剩下兩個零點組成的二次式給 HSF。</li>
+          <li>計算這組二次式 <i>H</i><sub>raw</sub>(<i>z</i>) 在 <i>z</i> = 1 的 DC 增益 <i>G</i><sub>dc</sub> = (<i>b</i><sub>0</sub>+<i>b</i><sub>1</sub>+<i>b</i><sub>2</sub>) / (1+<i>a</i><sub>1</sub>+<i>a</i><sub>2</sub>)。</li>
+          <li>把 HSF 分子除以 <i>G</i><sub>dc</sub>（使 HSF DC 增益 = 1），同時把乘數 <i>G</i><sub>dc</sub> 併回 PI 的分子 (<i>b</i><sub>0,pi</sub>, <i>b</i><sub>1,pi</sub>)！</li>
+          <li>反推 PI：<i>K</i><sub>p</sub> = (<i>b</i><sub>0,pi</sub> − <i>b</i><sub>1,pi</sub>) / 2，<i>K</i><sub>i</sub> = (<i>b</i><sub>0,pi</sub> + <i>b</i><sub>1,pi</sub>) / <i>T</i><sub>s</sub>。完美拆解！</li>
+        </ol>
+      </div>
+    </div>
+
+    <h3>8.5 實戰等級 C 語言架構範例（先進 High Stop Filter → 再進 PI + 0~1 週期映射 + 三相 120° 同步）</h3>
+    <pre><code>typedef struct {
+    // --- Stage 1: High Stop Filter (2P2Z Biquad, DC Gain = 1.0f) ---
+    // 使用 Transposed Direct Form II (TDF-II) 處理誤差訊號 e[n]
+    float b0, b1, b2;
+    float a1, a2;        // 慣例：分母為 1 + a1*z^-1 + a2*z^-2
+    float d1, d2;        // Biquad 延遲狀態 (穩態 e=0 時自然為 0)
+
+    // --- Stage 2: PI (Parallel Tustin with Anti-Windup) ---
+    float kp;
+    float ki_ts_half;    // = 0.5f * Ki * Ts
+    float e_filt_prev;   // 濾波後誤差的上一次取樣
+    float integ;         // 積分器狀態直接限制在 [u_min, u_max]
+
+    // --- Output Clamp [0.0f ~ 1.0f] ---
+    float u_min;         // e.g., 0.0f (對應最高頻 T_min)
+    float u_max;         // e.g., 1.0f (對應最低頻 T_max)
+} LLC_3P3Z_Ctrl_t;
+
+static inline float clampf(float x, float lo, float hi) {
+    return (x &lt; lo) ? lo : ((x &gt; hi) ? hi : x);
+}
+
+// 在固定控制頻率 ISR (例如 100kHz, Ts = 10us) 中呼叫：
+float LLC_Controller_Step(LLC_3P3Z_Ctrl_t *c, float v_ref_pu, float v_fb_pu) {
+    float e = v_ref_pu - v_fb_pu;
+
+    // 1. 先進 High Stop Filter (2P2Z TDF-II, DC Gain = 1.0)
+    //    先濾掉誤差中的高頻開關紋波與雜訊，避免被後面 Kp 放大
+    float e_filt = c-&gt;b0 * e + c-&gt;d1;
+    c-&gt;d1 = c-&gt;b1 * e - c-&gt;a1 * e_filt + c-&gt;d2;
+    c-&gt;d2 = c-&gt;b2 * e - c-&gt;a2 * e_filt;
+
+    // 2. 再進 PI (梯形積分 = Tustin) 並直接在最終輸出做 [0, 1] Clamp 與 Anti-Windup
+    float p_term = c-&gt;kp * e_filt;
+    float i_next = c-&gt;integ + c-&gt;ki_ts_half * (e_filt + c-&gt;e_filt_prev);
+    c-&gt;e_filt_prev = e_filt;
+
+    float u_unsat = p_term + i_next;
+    float u = clampf(u_unsat, c-&gt;u_min, c-&gt;u_max);
+
+    // Anti-Windup (Conditional Integration / Clamping)：
+    // 只有當沒飽和，或是濾波後誤差方向能把輸出拉回 [0, 1] 時才更新積分器
+    if ((u_unsat == u) ||
+        (u_unsat &gt; c-&gt;u_max &amp;&amp; e_filt &lt; 0.0f) ||
+        (u_unsat &lt; c-&gt;u_min &amp;&amp; e_filt &gt; 0.0f)) {
+        c-&gt;integ = clampf(i_next, c-&gt;u_min, c-&gt;u_max);
+    }
+
+    return u;
+}
+
+// 把 u ∈ [0, 1] 對應到三相 LLC 週期與 120° 相移暫存器：
+void LLC_Apply_Period_3Phase(float u, uint32_t prd_min, uint32_t prd_max) {
+    // u = 0 → prd_min (高頻、低增益)； u = 1 → prd_max (低頻、高增益)
+    uint32_t prd = prd_min + (uint32_t)(u * (float)(prd_max - prd_min) + 0.5f);
+    // ★ 關鍵：務必使用 Shadow Register 並在計數器歸零 (CTR=0) 時同時載入三相！
+    PWM_PH1_SetPeriodShadow(prd);
+    PWM_PH2_SetPeriodShadow(prd);
+    PWM_PH2_SetPhaseShadow(prd / 3U);           // 120 度
+    PWM_PH3_SetPeriodShadow(prd);
+    PWM_PH3_SetPhaseShadow((2U * prd) / 3U);    // 240 度
+}</code></pre>
+
+    <!-- 8.6 INTERACTIVE 3-PHASE LLC WORKBENCH -->
+    <div class="lab-box" id="ch8-lab">
+      <div class="lab-header">
+        <span class="lab-title">🚀 8.6 壓軸實戰工作台：三相 LLC (High Stop Filter → PI = 3P3Z) 全鏈路模擬器</span>
+        <span style="font-size:0.82rem;color:var(--text-light);">調整頻率點與增益，即時看 Plant × (HSF → PI) 波德圖、Load Step 時域波形與 u∈[0,1]！</span>
+      </div>
+
+      <div class="controls-grid">
+        <div class="ctrl-item">
+          <div class="ctrl-label"><span>運作工況 (Plant 特性切換)</span></div>
+          <select id="llcScenario">
+            <option value="heavy">低壓重載 (Low Vin / Heavy Load → 增益大、諧振極點低)</option>
+            <option value="nom" selected>額定工況 (Nominal Vin / 50% Load)</option>
+            <option value="light">高壓輕載 (High Vin / Light Load → 增益小、RC極點低)</option>
+          </select>
+        </div>
+        <div class="ctrl-item">
+          <div class="ctrl-label"><span>High Stop Filter 類型 (2P2Z)</span></div>
+          <select id="llcHsfType">
+            <option value="lpf2" selected>型態 A：2階低通濾波器 (LPF2, DC=1)</option>
+            <option value="lead2p">型態 B：Type III 拆解 (Lead + 2P LPF, DC=1)</option>
+            <option value="notch">型態 C：高頻陷波+低通 (Notch+LPF, DC=1)</option>
+          </select>
+        </div>
+        <div class="ctrl-item">
+          <div class="ctrl-label"><span>ISR 取樣頻率 fs</span><span class="ctrl-val" id="llcFsVal">100 kHz</span></div>
+          <input type="range" id="llcFs" min="50" max="200" step="10" value="100">
+        </div>
+        <div class="ctrl-item">
+          <div class="ctrl-label"><span>PI 比例增益 Kp</span><span class="ctrl-val" id="llcKpVal">8.0</span></div>
+          <input type="range" id="llcKp" min="0.5" max="18" step="0.2" value="8.0">
+        </div>
+        <div class="ctrl-item">
+          <div class="ctrl-label"><span>PI 零點 fz1</span><span class="ctrl-val" id="llcFz1Val">700 Hz</span></div>
+          <input type="range" id="llcFz1" min="100" max="3000" step="50" value="700">
+        </div>
+        <div class="ctrl-item" id="llcHsfP1Box">
+          <div class="ctrl-label"><span id="llcHsfP1Lbl">HSF 截止頻率 f_stop</span><span class="ctrl-val" id="llcHsfP1Val">15.0 kHz</span></div>
+          <input type="range" id="llcHsfP1" min="2" max="40" step="0.5" value="15">
+        </div>
+        <div class="ctrl-item" id="llcHsfP2Box">
+          <div class="ctrl-label"><span id="llcHsfP2Lbl">HSF 第二參數 (ζ / fp2 / f_notch)</span><span class="ctrl-val" id="llcHsfP2Val">0.71</span></div>
+          <input type="range" id="llcHsfP2" min="0.3" max="1.2" step="0.02" value="0.707">
+        </div>
+        <div class="ctrl-item" id="llcHsfZ2Box" style="display:none;">
+          <div class="ctrl-label"><span>HSF 領先零點 fz2</span><span class="ctrl-val" id="llcHsfZ2Val">2.5 kHz</span></div>
+          <input type="range" id="llcHsfZ2" min="0.3" max="15" step="0.2" value="2.5">
+        </div>
+      </div>
+
+      <div class="metrics-bar">
+        <div class="metric-badge"><span>穩態工作點 u₀ (0~1)</span><strong id="llcOutU0">--</strong></div>
+        <div class="metric-badge"><span>穩態開關頻率 f_sw</span><strong id="llcOutFsw">--</strong></div>
+        <div class="metric-badge"><span>交越頻率 fc</span><strong id="llcOutFc">--</strong></div>
+        <div class="metric-badge"><span>相位餘裕 PM</span><strong id="llcOutPm">--</strong></div>
+        <div class="metric-badge"><span>增益餘裕 GM</span><strong id="llcOutGm">--</strong></div>
+        <div class="metric-badge"><span>HSF 直流增益驗證</span><strong class="status-ok" id="llcOutDc">1.000000</strong></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="canvas-wrap">
+          <canvas id="llcBodeCanvas" height="320"></canvas>
+          <div class="hover-readout" id="llcBodeReadout">橘線: Total Loop T(f) | 紫線: HSF → PI (3P3Z) | 藍虛線: Plant Gp(f)</div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="llcTimeCanvas" height="320"></canvas>
+          <div class="hover-readout" id="llcTimeReadout">模擬在 t = 1 ms 時發生 20%→80% 瞬間抽載：看 V_out 恢復與輸出 u∈[0,1]！</div>
+        </div>
+      </div>
+
+      <h4>自動產出的 Z-Domain 係數（可直接複製到你的 HSF → PI 或單一 3P3Z 驗證）</h4>
+      <pre style="margin-top:8px;"><code id="llcCoeffOut"></code></pre>
+    </div>
+
+    <!-- BONUS: REVERSE CODE INSPECTOR -->
+    <div class="lab-box">
+      <div class="lab-header">
+        <span class="lab-title">🕵️‍♂️ 實戰附贈工具：前輩 High Stop Filter 係數反推鑑識機</span>
+        <span style="font-size:0.82rem;color:var(--text-light);">把你公司 code 裡 2P2Z 的 b0, b1, b2, a1, a2 貼進來，立刻現出原形！</span>
+      </div>
+      <div class="controls-grid">
+        <div class="ctrl-item"><div class="ctrl-label"><span>fs (Hz)</span></div><input type="number" id="revFs" value="100000"></div>
+        <div class="ctrl-item"><div class="ctrl-label"><span>b0</span></div><input type="number" id="revB0" value="0.08484" step="0.0001"></div>
+        <div class="ctrl-item"><div class="ctrl-label"><span>b1</span></div><input type="number" id="revB1" value="0.16968" step="0.0001"></div>
+        <div class="ctrl-item"><div class="ctrl-label"><span>b2</span></div><input type="number" id="revB2" value="0.08484" step="0.0001"></div>
+        <div class="ctrl-item"><div class="ctrl-label"><span>a1</span></div><input type="number" id="revA1" value="-1.02422" step="0.0001"></div>
+        <div class="ctrl-item"><div class="ctrl-label"><span>a2</span></div><input type="number" id="revA2" value="0.36358" step="0.0001"></div>
+        <div class="ctrl-item">
+          <div class="ctrl-label"><span>程式內 y[n-1] 符號慣例</span></div>
+          <select id="revSign">
+            <option value="minus" selected>減號 (- a1*y1 - a2*y2 標準)</option>
+            <option value="plus">加號 (+ a1*y1 + a2*y2 如 TI DCL)</option>
+          </select>
+        </div>
+      </div>
+      <div class="metrics-bar" id="revMetrics">
+        <div class="metric-badge"><span>DC 增益 H(1)</span><strong id="revDc">--</strong></div>
+        <div class="metric-badge"><span>Nyquist 增益 H(-1)</span><strong id="revNyq">--</strong></div>
+        <div class="metric-badge"><span>單位圓極點檢查</span><strong id="revStab">--</strong></div>
+        <div class="metric-badge"><span>推斷濾波器類型</span><strong id="revGuess">--</strong></div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="revCanvas" height="240"></canvas>
+        <div class="hover-readout" id="revReadout">滑鼠移到圖上可查看該頻率的增益衰減與相角延遲</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+// ============================================================================
+// 1. UI Helpers: Theme, Sidebar Scrollspy, Copy Buttons
+// ============================================================================
+const htmlEl = document.documentElement;
+const themeBtn = document.getElementById('themeToggle');
+themeBtn.addEventListener('click', () => {
+  const next = htmlEl.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+  htmlEl.setAttribute('data-theme', next);
+  themeBtn.textContent = next === 'dark' ? '☀️ 日間' : '🌙 夜間';
+  redrawAllCharts();
+});
+
+const sidebar = document.getElementById('sidebar');
+document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+  sidebar.classList.toggle('open');
+});
+document.querySelectorAll('.nav-link').forEach(link => {
+  link.addEventListener('click', () => {
+    if (window.innerWidth <= 960) sidebar.classList.remove('open');
+  });
+});
+
+// Add copy buttons to all <pre><code> blocks
+document.querySelectorAll('pre').forEach(pre => {
+  const btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = '複製程式碼';
+  btn.addEventListener('click', () => {
+    const codeEl = pre.querySelector('code');
+    const txt = codeEl ? codeEl.textContent : pre.innerText.replace('複製程式碼', '');
+    navigator.clipboard?.writeText(txt.trim());
+    btn.textContent = '已複製 ✓';
+    setTimeout(() => btn.textContent = '複製程式碼', 1400);
+  });
+  pre.appendChild(btn);
+});
+
+// Scrollspy
+const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+const spyTargets = navLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+window.addEventListener('scroll', () => {
+  const y = window.scrollY + 130;
+  let activeIdx = 0;
+  spyTargets.forEach((el, idx) => {
+    if (el.getBoundingClientRect().top + window.scrollY <= y) activeIdx = idx;
+  });
+  navLinks.forEach((a, idx) => a.classList.toggle('active', idx === activeIdx));
+}, { passive: true });
+
+// ============================================================================
+// 2. Chapter 1: Glossary Data & Filtering
+// ============================================================================
+const GLOSSARY = [
+  { name:'開關 / 切換頻率 f_sw', en:'Switching Frequency', cat:'freq', desc:'功率晶體 (MOSFET/GaN) 每秒開關的次數。在 LLC 電源中，控制器就是靠改變 f_sw 來穩壓。', tip:'實務：例如 70 kHz ~ 150 kHz；在韌體中通常透過調整 Timer Period (TBPRD) 來控制。' },
+  { name:'控制 / 取樣頻率 f_s (f_ctrl)', en:'Sampling / Control Loop Frequency', cat:'freq', desc:'MCU 觸發 ADC 並執行補償器中斷 (ISR) 的固定頻率。決定數位離散化的週期 Ts = 1/fs。', tip:'注意：LLC 的 f_sw 會隨負載變動，但韌體控制迴路 f_s 通常是固定不變的（例如固定 100 kHz）！' },
+  { name:'交越頻率 f_c (迴路頻寬)', en:'Crossover Frequency / Unity-Gain Bandwidth', cat:'freq', desc:'開迴路總增益 |T(f)| 剛好跨過 0 dB (1 倍) 的頻率點。它直接決定電源對負載階躍 (Load Step) 的反應快慢！', tip:'實務：數位控制因延遲限制，f_c 通常設在 fs/20 ~ fs/10（LLC 電壓環常見 1~5 kHz）。' },
+  { name:'截止頻率 f_cutoff (-3 dB)', en:'Cutoff / Corner Frequency', cat:'freq', desc:'單一濾波器或單極點讓訊號衰減到 0.707 倍 (-3 dB，功率剩一半) 的轉折頻率。', tip:'極易搞混：截止頻率指「單一級 -3dB」；交越頻率指「總迴路 0dB」。' },
+  { name:'相位交越頻率 f_180 (f_pc)', en:'Phase Crossover Frequency', cat:'freq', desc:'開迴路總相位 ∠T(f) 剛好掉到 -180° 的頻率點。用來讀取該點的增益離 0 dB 有多遠，即為 Gain Margin。', tip:'理想情況：f_180 應該遠大於 f_c，且此時增益最好已經跌到 -10 dB 以下。' },
+  { name:'奈奎斯特頻率 f_Nyquist', en:'Nyquist Frequency (= fs / 2)', cat:'freq', desc:'數位離散系統能正確表達的最高頻率極限（控制取樣頻率的一半）。', tip:'任何高於 fs/2 的開關紋波若沒用硬體 RC 濾波器濾掉，都會混疊折疊回低頻干擾控制！' },
+  { name:'LLC 諧振頻率 f_r', en:'Resonant Frequency (1 / 2π√(Lr·Cr))', cat:'freq', desc:'LLC 諧振電感 Lr 與諧振電容 Cr 發生串聯諧振的頻率，此時阻抗最小、效率通常最高。', tip:'定格工作點設計常讓額定滿載靠近 f_r；f_sw > f_r 為降壓/電感區 (ZVS)。' },
+  { name:'受控體 / 功率級 Plant G_p(s)', en:'Power Stage / Plant Transfer Function', cat:'loop', desc:'從「控制器輸出 u」到「回授電壓 Vfb」之間所有硬體的動態模型（含 PWM、電感電容、變壓器、負載）。', tip:'對軟體而言，Plant 是物理給定的黑盒子，我們用 FRA 量測它或建模來設計補償器。' },
+  { name:'補償器 Compensator G_c(s)', en:'Loop Compensator / Controller', cat:'loop', desc:'寫在韌體裡的數位濾波器（如 PI、2P2Z、3P3Z），專門用來彌補 Plant 的相位與增益缺陷。', tip:'它乘上的不是參考電壓，而是誤差 e = Vref - Vfb！' },
+  { name:'開迴路增益 Loop Gain T(s)', en:'Open-Loop Gain: T(s) = Gc(s)·Gp(s)·H(s)', cat:'loop', desc:'訊號繞整個控制迴路「一圈」的總放大倍率與總相位延遲。穩定度 (GM/PM) 全部是看 T(s)！', tip:'實務用 FRA (Bode 100) 在迴路串入 10Ω 注入電阻來直接量測 T(f)。' },
+  { name:'閉迴路響應 G_cl(s)', en:'Closed-Loop Response: T / (1 + T)', cat:'loop', desc:'迴路接起來正常穩壓時，從目標值 Vref 到實際輸出 Vout 的反應。當 |T| 很大時，T/(1+T) ≈ 1，代表精準追隨！', tip:'當 T = -1 (0dB 且 -180°) 時分母 1+T = 0 → 增益爆表無限大 → 電源震盪！' },
+  { name:'小訊號 vs 大訊號', en:'Small-Signal vs Large-Signal', cat:'loop', desc:'波德圖只描述工作點附近「微小擾動」的線性行為（小訊號）；開機、限流、輸出撞到 0/1 飽和屬於大訊號非線性。', tip:'這也是為什麼波德圖 PM 很好，開機還是可能過衝：因為沒寫好大訊號 Anti-Windup！' },
+  { name:'穩態誤差 Steady-State Error', en:'Steady-State Error (DC Accuracy)', cat:'loop', desc:'電源穩定後，實際 Vout 與目標 Vref 之間殘留的差距。加入積分器 (PI) 就能把它壓成 0。', tip:'如果只用純比例 P 控制，永遠會差一點點電壓（靜差）。' },
+  { name:'暫態響應 Transient Response', en:'Load Step Undershoot / Overshoot / Settling', cat:'loop', desc:'當負載電流瞬間從輕載跳到重載時，Vout 掉下去多深 (Undershoot)、彈回來多快 (Settling Time)。', tip:'交越頻率 f_c 越高，Undershoot 越淺、恢復越快；PM 太低則會來回震盪。' },
+  { name:'極點 Pole & 零點 Zero', en:'Poles & Zeros', cat:'stab', desc:'轉移函數分母為 0 的根是 Pole（下拉增益 -20dB/dec、拉落相位 -90°）；分子為 0 的根是 Zero（上拉增益 +20dB/dec、補償相位 +90°）。', tip:'離散 Z 平面上，所有極點都必須在單位圓 |z| < 1 內部才會穩定！' },
+  { name:'右半平面零點 RHPZ', en:'Right-Half-Plane Zero', cat:'stab', desc:'S 平面右半邊的零點 (1 - s/ωz)。增益往上升，但相位竟然「反方向往下掉 -90°」！', tip:'常見於 Boost/Flyback；LLC 在特定區間雖不像 Boost 那麼劇烈，但仍要小心諧振延遲。' },
+  { name:'相位餘裕 PM & 增益餘裕 GM', en:'Phase Margin & Gain Margin', cat:'stab', desc:'系統距離震盪邊界 (-180°, 0dB) 還有多少安全緩衝。電源設計一般要求 PM ≥ 45°、GM ≥ 6~10 dB。', tip:'PM 管「會不會震鈴過衝」；GM 管「元件老化溫飄會不會發散」。' },
+  { name:'阻尼比 ζ & 品質因數 Q', en:'Damping Ratio & Quality Factor (Q = 1/2ζ)', cat:'stab', desc:'描述二階共振（LC 濾波器或 LLC 諧振槽）會不會在轉折頻率處冒出尖銳突起的參數。', tip:'Q 越大 (ζ 越小) 尖峰越高，相位在該處會瞬間垂直跌落 -180°！' },
+  { name:'LLC 拍頻效應 Beat Frequency', en:'Beat-Frequency Double Pole |f_sw - f_r|', cat:'stab', desc:'當 LLC 工作頻率 f_sw 偏離諧振頻率 f_r 時，激勵頻率與自然諧振頻率交互作用，在植物曲線產生一對共軛雙極點。', tip:'當 f_sw 靠近 f_r 或輕重載切換時，這對極點會大幅移動並拉掉相位！' },
+  { name:'零階保持器 ZOH', en:'Zero-Order Hold', cat:'fw', desc:'數位控制中，PWM 更新後在整個 Ts 週期內數值維持不變的階梯效應。等效造成 0.5 Ts 的純延遲。', tip:'延遲角度 = -360° × f × T_delay。高頻寬設計時務必將 ADC 到 PWM 的延遲壓到最小！' },
+  { name:'抗積分飽和 Anti-Windup', en:'Integrator Anti-Windup', cat:'fw', desc:'當輸出撞到上下限 [0, 1] 飽和時，停止累積積分項的機制。否則誤差一直存在會讓積分器灌爆，故障解除後大過衝。', tip:'拆成「PI + HSF」的一大好處就是 Anti-Windup 在 PI 那一級超級好寫！' },
+  { name:'混疊效應 Aliasing', en:'Frequency Aliasing', cat:'fw', desc:'當 ADC 取樣率不足 (或未在 PWM 中點同步取樣) 時，高頻開關紋波會偽裝成低頻慢波騙過補償器。', tip:'解決法：硬體加 RC 濾波，韌體盡量在開關固定相位取樣或做多相均勻平均。' },
+  { name:'正規化 Per-Unit (0 ~ 1)', en:'Per-Unit Normalization', cat:'fw', desc:'把真實伏特與 Timer Ticks 全部縮放成 0.0 ~ 1.0 (或定點數 Q 格式) 的無因次比例值。', tip:'讓控制器程式碼與硬體分壓電阻/Timer時脈解耦，波德圖計算也更直覺！' },
+  { name:'無擾切換 Bumpless Transfer', en:'Bumpless Mode Transfer', cat:'fw', desc:'從開迴路軟啟動、Burst 模式切回閉迴路 3P3Z 時，先把積分器與濾波器歷史變數預填為目前輸出值，避免電壓突跳。', tip:'記住：切換瞬間讓 HSF 的 d1, d2 或 y_prev 初始化為當前穩態輸出！' }
+];
+
+const glossaryGrid = document.getElementById('glossaryGrid');
+let activeGlossaryCat = 'all';
+function renderGlossary() {
+  const q = document.getElementById('glossarySearch').value.trim().toLowerCase();
+  const filtered = GLOSSARY.filter(g => {
+    const catOk = activeGlossaryCat === 'all' || g.cat === activeGlossaryCat;
+    const textOk = !q || (g.name + g.en + g.desc + g.tip).toLowerCase().includes(q);
+    return catOk && textOk;
+  });
+  const catNames = { freq:'頻率類', loop:'迴路與模型', stab:'穩定度與極零點', fw:'韌體與 LLC' };
+  glossaryGrid.innerHTML = filtered.map(g => `
+    <div class="term-card">
+      <div class="term-top">
+        <span class="term-name">${g.name}</span>
+        <span class="term-cat">${catNames[g.cat]}</span>
+      </div>
+      <span class="term-en">${g.en}</span>
+      <p class="term-desc">${g.desc}</p>
+      <div class="term-tip">🔧 ${g.tip}</div>
+    </div>
+  `).join('') || '<p style="color:var(--text-light)">找不到符合的名詞，換個關鍵字試試！</p>';
+}
+document.getElementById('glossarySearch').addEventListener('input', renderGlossary);
+document.getElementById('glossaryTabs').addEventListener('click', e => {
+  if (!e.target.matches('.pill-btn')) return;
+  document.querySelectorAll('#glossaryTabs .pill-btn').forEach(b => b.classList.remove('active'));
+  e.target.classList.add('active');
+  activeGlossaryCat = e.target.dataset.cat;
+  renderGlossary();
+});
+renderGlossary();
+
+// ============================================================================
+// 3. Complex Math, Polynomials & Shared Canvas Plotting Engine
+// ============================================================================
+const C = (re, im = 0) => ({ re, im });
+const cAdd = (a, b) => C(a.re + b.re, a.im + b.im);
+const cSub = (a, b) => C(a.re - b.re, a.im - b.im);
+const cMul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re);
+const cDiv = (a, b) => {
+  const d = b.re * b.re + b.im * b.im || 1e-30;
+  return C((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d);
+};
+const cAbs = a => Math.hypot(a.re, a.im);
+const cArgDeg = a => Math.atan2(a.im, a.re) * 180 / Math.PI;
+const cExp = a => {
+  const e = Math.exp(a.re);
+  return C(e * Math.cos(a.im), e * Math.sin(a.im));
+};
+
+function convolve(p, q) {
+  const res = new Array(p.length + q.length - 1).fill(0);
+  for (let i = 0; i < p.length; i++) {
+    for (let j = 0; j < q.length; j++) res[i + j] += p[i] * q[j];
+  }
+  return res;
+}
+
+function evalPolyZ(coeffs, zInv) {
+  let acc = C(0, 0), p = C(1, 0);
+  for (let i = 0; i < coeffs.length; i++) {
+    acc = cAdd(acc, C(coeffs[i] * p.re, coeffs[i] * p.im));
+    p = cMul(p, zInv);
+  }
+  return acc;
+}
+
+function evalTFZ(b, a, f, fs) {
+  const wT = 2 * Math.PI * f / fs;
+  const zInv = C(Math.cos(wT), -Math.sin(wT));
+  return cDiv(evalPolyZ(b, zInv), evalPolyZ(a, zInv));
+}
+
+function getThemeColors() {
+  const cs = getComputedStyle(document.documentElement);
+  return {
+    bg: cs.getPropertyValue('--canvas-bg').trim(),
+    grid: cs.getPropertyValue('--canvas-grid').trim(),
+    axis: cs.getPropertyValue('--canvas-axis').trim(),
+    text: cs.getPropertyValue('--canvas-text').trim(),
+    accent: cs.getPropertyValue('--accent').trim(),
+    teal: cs.getPropertyValue('--teal').trim(),
+    amber: cs.getPropertyValue('--amber').trim(),
+    rose: cs.getPropertyValue('--rose').trim(),
+    emerald: cs.getPropertyValue('--emerald').trim(),
+    purple: cs.getPropertyValue('--purple').trim()
+  };
+}
+
+function setupHiDPI(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.parentElement.clientWidth - 16;
+  if (!canvas.dataset.cssH) canvas.dataset.cssH = canvas.getAttribute('height') || '280';
+  const h = parseInt(canvas.dataset.cssH, 10) || 280;
+  canvas.style.width = w + 'px';
+  canvas.style.height = h + 'px';
+  canvas.width = Math.max(100, Math.floor(w * dpr));
+  canvas.height = Math.floor(h * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
+}
+
+function makeLogFreqs(fMin, fMax, n = 260) {
+  const arr = [];
+  const l0 = Math.log10(fMin), l1 = Math.log10(fMax);
+  for (let i = 0; i < n; i++) arr.push(Math.pow(10, l0 + (l1 - l0) * i / (n - 1)));
+  return arr;
+}
+
+function unwrapDegArray(rawDeg, anchorDeg = null) {
+  const out = [rawDeg[0]];
+  if (anchorDeg !== null) {
+    while (out[0] - anchorDeg > 180) out[0] -= 360;
+    while (out[0] - anchorDeg < -180) out[0] += 360;
+  }
+  for (let i = 1; i < rawDeg.length; i++) {
+    let p = rawDeg[i];
+    const prev = out[i - 1];
+    while (p - prev > 180) p -= 360;
+    while (p - prev < -180) p += 360;
+    out.push(p);
+  }
+  return out;
+}
+
+function findMargins(freqs, magDb, phDeg) {
+  let fc = null, pm = null, f180 = null, gm = null;
+  for (let i = 1; i < freqs.length; i++) {
+    if (fc === null && magDb[i - 1] >= 0 && magDb[i] < 0) {
+      const frac = magDb[i - 1] / (magDb[i - 1] - magDb[i] || 1e-9);
+      fc = freqs[i - 1] * Math.pow(freqs[i] / freqs[i - 1], frac);
+      const phAtFc = phDeg[i - 1] + frac * (phDeg[i] - phDeg[i - 1]);
+      pm = 180 + phAtFc;
+    }
+    if (f180 === null && phDeg[i - 1] >= -180 && phDeg[i] < -180) {
+      const frac = (phDeg[i - 1] + 180) / (phDeg[i - 1] - phDeg[i] || 1e-9);
+      f180 = freqs[i - 1] * Math.pow(freqs[i] / freqs[i - 1], frac);
+      const magAt180 = magDb[i - 1] + frac * (magDb[i] - magDb[i - 1]);
+      gm = -magAt180;
+    }
+  }
+  return { fc, pm, f180, gm };
+}
+
+function fmtFreq(f) {
+  if (f == null || !isFinite(f)) return '無';
+  return f >= 1000 ? (f / 1000).toFixed(2) + ' kHz' : f.toFixed(0) + ' Hz';
+}
+
+// Generic Dual-Panel Bode Drawer with Hover Support
+const hoverStore = new WeakMap();
+function drawBodePlot(canvas, opts) {
+  const {
+    freqs, fMin, fMax,
+    magRange = [-50, 50], phRange = [-240, 60],
+    curves, // [{ label, color, dashed, magDb, phDeg }]
+    markers = null, // { fc, pm, f180, gm }
+    nyquistFreq = null,
+    readoutEl = null
+  } = opts;
+
+  const { ctx, w, h } = setupHiDPI(canvas);
+  const col = getThemeColors();
+  ctx.fillStyle = col.bg;
+  ctx.fillRect(0, 0, w, h);
+
+  const padL = 50, padR = 16, padT = 16, padB = 26, gap = 14;
+  const plotW = w - padL - padR;
+  const magH = Math.floor((h - padT - padB - gap) * 0.52);
+  const phH = (h - padT - padB - gap) - magH;
+  const magTop = padT, magBot = padT + magH;
+  const phTop = magBot + gap, phBot = phTop + phH;
+
+  const xOf = f => padL + plotW * (Math.log10(f) - Math.log10(fMin)) / (Math.log10(fMax) - Math.log10(fMin));
+  const yMag = db => magTop + magH * (magRange[1] - Math.max(magRange[0], Math.min(magRange[1], db))) / (magRange[1] - magRange[0]);
+  const yPh = deg => phTop + phH * (phRange[1] - Math.max(phRange[0], Math.min(phRange[1], deg))) / (phRange[1] - phRange[0]);
+
+  ctx.font = '11px monospace';
+
+  // Log frequency grid
+  const decStart = Math.floor(Math.log10(fMin));
+  const decEnd = Math.ceil(Math.log10(fMax));
+  for (let d = decStart; d <= decEnd; d++) {
+    for (let m = 1; m <= 9; m++) {
+      const f = m * Math.pow(10, d);
+      if (f < fMin || f > fMax) continue;
+      const x = xOf(f);
+      ctx.strokeStyle = col.grid;
+      ctx.lineWidth = m === 1 ? 1.2 : 0.6;
+      ctx.beginPath();
+      ctx.moveTo(x, magTop); ctx.lineTo(x, magBot);
+      ctx.moveTo(x, phTop); ctx.lineTo(x, phBot);
+      ctx.stroke();
+      if (m === 1) {
+        ctx.fillStyle = col.text;
+        ctx.textAlign = 'center';
+        const lbl = f >= 1000 ? (f / 1000) + 'k' : f + '';
+        ctx.fillText(lbl, x, phBot + 15);
+      }
+    }
+  }
+
+  // Horizontal Mag grid
+  const magStep = (magRange[1] - magRange[0]) > 70 ? 20 : 10;
+  for (let db = Math.ceil(magRange[0] / magStep) * magStep; db <= magRange[1]; db += magStep) {
+    const y = yMag(db);
+    ctx.strokeStyle = db === 0 ? col.axis : col.grid;
+    ctx.lineWidth = db === 0 ? 1.4 : 0.8;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+    ctx.fillStyle = col.text;
+    ctx.textAlign = 'right';
+    ctx.fillText(db + 'dB', padL - 5, y + 4);
+  }
+
+  // Horizontal Phase grid
+  for (let deg = Math.ceil(phRange[0] / 45) * 45; deg <= phRange[1]; deg += 45) {
+    const y = yPh(deg);
+    const isCrit = deg === -180 || deg === 0;
+    ctx.strokeStyle = deg === -180 ? col.rose : (isCrit ? col.axis : col.grid);
+    ctx.lineWidth = deg === -180 ? 1.2 : 0.8;
+    if (deg === -180) ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = deg === -180 ? col.rose : col.text;
+    ctx.textAlign = 'right';
+    ctx.fillText(deg + '°', padL - 5, y + 4);
+  }
+
+  // Nyquist vertical marker
+  if (nyquistFreq && nyquistFreq >= fMin && nyquistFreq <= fMax) {
+    const nx = xOf(nyquistFreq);
+    ctx.strokeStyle = col.amber;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(nx, magTop); ctx.lineTo(nx, phBot); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = col.amber;
+    ctx.textAlign = 'right';
+    ctx.fillText('fs/2', nx - 4, magTop + 12);
+  }
+
+  // Plot Curves
+  curves.forEach(cv => {
+    ctx.save();
+    ctx.strokeStyle = cv.color;
+    ctx.lineWidth = cv.width || 2.2;
+    if (cv.dashed) ctx.setLineDash([5, 4]);
+    // Mag
+    ctx.beginPath();
+    for (let i = 0; i < freqs.length; i++) {
+      const x = xOf(freqs[i]);
+      const y = yMag(cv.magDb[i]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    // Phase
+    ctx.beginPath();
+    for (let i = 0; i < freqs.length; i++) {
+      const x = xOf(freqs[i]);
+      const y = yPh(cv.phDeg[i]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  });
+
+  // Margin markers
+  if (markers) {
+    if (markers.fc && markers.fc >= fMin && markers.fc <= fMax) {
+      const x = xOf(markers.fc);
+      ctx.strokeStyle = col.emerald;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(x, magTop); ctx.lineTo(x, phBot); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = col.emerald;
+      ctx.beginPath(); ctx.arc(x, yMag(0), 4.5, 0, Math.PI * 2); ctx.fill();
+      if (markers.pm != null) {
+        const yP = yPh(markers.pm - 180);
+        ctx.beginPath(); ctx.arc(x, yP, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillText('PM ' + markers.pm.toFixed(0) + '°', Math.min(padL + plotW - 48, x + 6), Math.max(phTop + 14, yP - 6));
+      }
+    }
+    if (markers.f180 && markers.f180 >= fMin && markers.f180 <= fMax) {
+      const x = xOf(markers.f180);
+      ctx.fillStyle = col.amber;
+      ctx.beginPath(); ctx.arc(x, yPh(-180), 4, 0, Math.PI * 2); ctx.fill();
+      if (markers.gm != null) {
+        const yM = yMag(-markers.gm);
+        ctx.beginPath(); ctx.arc(x, yM, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillText('GM ' + markers.gm.toFixed(1) + 'dB', Math.min(padL + plotW - 58, x + 6), Math.min(magBot - 6, yM + 13));
+      }
+    }
+  }
+
+  // Borders & Legend
+  ctx.strokeStyle = col.axis;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(padL, magTop, plotW, magH);
+  ctx.strokeRect(padL, phTop, plotW, phH);
+
+  let lx = padL + 8;
+  ctx.textAlign = 'left';
+  curves.forEach(cv => {
+    ctx.fillStyle = cv.color;
+    ctx.fillRect(lx, magTop + 7, 14, 3);
+    ctx.fillStyle = col.text;
+    ctx.fillText(cv.label, lx + 18, magTop + 12);
+    lx += ctx.measureText(cv.label).width + 32;
+  });
+
+  // Store metadata for hover readout
+  hoverStore.set(canvas, { freqs, fMin, fMax, padL, plotW, curves, readoutEl });
+  if (!canvas.dataset.hoverBound) {
+    canvas.dataset.hoverBound = '1';
+    canvas.addEventListener('mousemove', e => {
+      const meta = hoverStore.get(canvas);
+      if (!meta || !meta.readoutEl) return;
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      if (mx < meta.padL || mx > meta.padL + meta.plotW) return;
+      const frac = (mx - meta.padL) / meta.plotW;
+      const fHover = Math.pow(10, Math.log10(meta.fMin) + frac * (Math.log10(meta.fMax) - Math.log10(meta.fMin)));
+      let idx = 0, bestD = Infinity;
+      for (let i = 0; i < meta.freqs.length; i++) {
+        const d = Math.abs(meta.freqs[i] - fHover);
+        if (d < bestD) { bestD = d; idx = i; }
+      }
+      const parts = meta.curves.map(c => `${c.label}: ${c.magDb[idx].toFixed(1)}dB / ${c.phDeg[idx].toFixed(1)}°`);
+      meta.readoutEl.textContent = `@ f = ${fmtFreq(meta.freqs[idx])}  |  ` + parts.join('   •   ');
+    });
+  }
+}
+
+// ============================================================================
+// 4. Interactive 1 (Ch 2): Domain Bridge Visualizer
+// ============================================================================
+let domMode = 'lpf';
+function drawDomainChart() {
+  const fs = parseFloat(document.getElementById('domFs').value) * 1e3;
+  const fin = parseFloat(document.getElementById('domFc').value) * 1e3;      // 輸入弦波頻率
+  const fcut = parseFloat(document.getElementById('domFcut').value) * 1e3;   // 濾波器截止 / PI 零點
+  document.getElementById('domFsVal').textContent = (fs / 1e3).toFixed(0) + ' kHz';
+  document.getElementById('domFcVal').textContent = (fin / 1e3).toFixed(1) + ' kHz';
+  document.getElementById('domFcutVal').textContent = (fcut / 1e3).toFixed(1) + ' kHz';
+
+  const canvas = document.getElementById('domainCanvas');
+  const { ctx, w, h } = setupHiDPI(canvas);
+  const col = getThemeColors();
+  ctx.fillStyle = col.bg; ctx.fillRect(0, 0, w, h);
+
+  const padL = 46, padR = 16, padT = 26, padB = 26;
+  const plotW = w - padL - padR, plotH = h - padT - padB;
+  const tTotal = 0.002; // 固定顯示 2 ms
+  const Ts = 1 / fs;
+  const N = Math.floor(tTotal / Ts);
+
+  // 輸入訊號 (連續)
+  const Kp = 1.0;
+  const inAt = t => {
+    if (domMode === 'lpf') return (t >= 0.0002 ? 0.6 : 0.0) + 0.15 * Math.sin(2 * Math.PI * fin * t);
+    // PI 模式：誤差 e(t) 在 0.2~1.0 ms 為 0.1，其餘為 0（再疊加很小的弦波雜訊）
+    return (t >= 0.0002 && t < 0.001 ? 0.1 : 0.0) + 0.01 * Math.sin(2 * Math.PI * fin * t);
+  };
+
+  // 離散 (韌體) 計算
+  const wc = 2 * Math.PI * fcut;
+  let b0, b1, a1, formula;
+  if (domMode === 'lpf') {
+    const k = wc * Ts / 2;
+    b0 = k / (1 + k); b1 = k / (1 + k); a1 = (k - 1) / (1 + k);
+    formula = `1階 LPF (Tustin, fcut=${(fcut/1e3).toFixed(1)}k): y[n] = ${b0.toFixed(3)}·x[n] + ${b1.toFixed(3)}·x[n-1] − (${a1.toFixed(3)})·y[n-1]`;
+  } else {
+    const Ki = Kp * wc;                     // fz = fcut
+    b0 = Kp + 0.5 * Ki * Ts; b1 = -Kp + 0.5 * Ki * Ts; a1 = -1.0;
+    formula = `PI (Kp=1, fz=${(fcut/1e3).toFixed(1)}k): y[n] = ${b0.toFixed(3)}·e[n] + (${b1.toFixed(3)})·e[n-1] + 1.000·y[n-1]  ← 積分器就是「記住 y[n-1] 再累加」`;
+  }
+  if (fin > fs / 2) formula += `  ⚠️ 輸入頻率 > fs/2，發生混疊 (Aliasing)！`;
+  document.getElementById('domainFormulaOut').textContent = formula;
+
+  const pts = [];
+  let xPrev = 0, yPrev = 0;
+  for (let n = 0; n <= N; n++) {
+    const t = n * Ts, x = inAt(t);
+    const y = b0 * x + b1 * xPrev - a1 * yPrev;
+    pts.push({ t, x, y });
+    xPrev = x; yPrev = y;
+  }
+
+  // 理想連續系統 (細步長積分，供對照)
+  const ideal = [];
+  const M = 800, dt = tTotal / M;
+  let yc = 0;
+  for (let i = 0; i <= M; i++) {
+    const t = i * dt, x = inAt(t);
+    ideal.push({ t, y: domMode === 'lpf' ? yc : Kp * x + yc });
+    if (domMode === 'lpf') yc += wc * (x - yc) * dt;      // dy/dt = wc (x - y)
+    else yc += Kp * wc * x * dt;                          // 積分項
+  }
+
+  // 自動縮放 Y 軸
+  let lo = 0, hi = 0;
+  pts.forEach(p => { lo = Math.min(lo, p.x, p.y); hi = Math.max(hi, p.x, p.y); });
+  ideal.forEach(p => { lo = Math.min(lo, p.y); hi = Math.max(hi, p.y); });
+  const span = Math.max(hi - lo, 0.2);
+  lo -= span * 0.1; hi += span * 0.1;
+  const xOf = t => padL + plotW * (t / tTotal);
+  const yOf = v => padT + plotH * (hi - Math.max(lo, Math.min(hi, v))) / (hi - lo);
+
+  ctx.font = '11px monospace';
+  for (let i = 0; i <= 4; i++) {
+    const v = lo + (hi - lo) * i / 4, y = yOf(v);
+    ctx.strokeStyle = col.grid; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+    ctx.fillStyle = col.text; ctx.textAlign = 'right';
+    ctx.fillText(v.toFixed(2), padL - 6, y + 4);
+  }
+  [0, 0.5, 1, 1.5, 2].forEach(ms => {
+    const x = xOf(ms * 1e-3);
+    ctx.strokeStyle = col.grid; ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
+    ctx.fillStyle = col.text; ctx.textAlign = 'center';
+    ctx.fillText(ms + 'ms', x, padT + plotH + 15);
+  });
+
+  // 輸入 (灰虛線)
+  ctx.strokeStyle = col.axis; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+  ctx.beginPath();
+  for (let i = 0; i <= 600; i++) {
+    const t = tTotal * i / 600, x = xOf(t), y = yOf(inAt(t));
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  // 理想連續輸出 (琥珀細線)
+  ctx.strokeStyle = col.amber; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ideal.forEach((p, i) => { const x = xOf(p.t), y = yOf(p.y); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+  ctx.stroke(); ctx.setLineDash([]);
+
+  // 韌體輸出：ZOH 階梯
+  ctx.strokeStyle = col.teal; ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  pts.forEach((p, i) => {
+    const x = xOf(p.t), y = yOf(p.y);
+    if (i === 0) ctx.moveTo(x, y);
+    else { ctx.lineTo(x, yOf(pts[i - 1].y)); ctx.lineTo(x, y); }
+  });
+  ctx.stroke();
+  if (pts.length <= 100) {
+    ctx.fillStyle = col.accent;
+    pts.forEach(p => { ctx.beginPath(); ctx.arc(xOf(p.t), yOf(p.y), 2.8, 0, Math.PI * 2); ctx.fill(); });
+  }
+
+  ctx.textAlign = 'left'; ctx.fillStyle = col.text;
+  ctx.fillText((domMode === 'lpf' ? '輸入 x(t)' : '誤差 e(t)') + ' 灰虛線 | 理想連續系統 琥珀線 | 韌體 y[n] 青色階梯 (每格寬 = Ts = ' + (Ts * 1e6).toFixed(0) + ' μs)', padL + 6, 16);
+}
+
+document.getElementById('domainModeBtns').addEventListener('click', e => {
+  if (!e.target.matches('.pill-btn')) return;
+  document.querySelectorAll('#domainModeBtns .pill-btn').forEach(b => b.classList.remove('active'));
+  e.target.classList.add('active');
+  domMode = e.target.dataset.mode;
+  drawDomainChart();
+});
+['domFs', 'domFc', 'domFcut'].forEach(id => document.getElementById(id).addEventListener('input', drawDomainChart));
+
+// ============================================================================
+// 5. Interactive 2 (Ch 4): Margin & Delay Explorer + Step Response
+// ============================================================================
+function updateMarginExplorer() {
+  const gainDb = parseFloat(document.getElementById('mGain').value);
+  const fp2Khz = parseFloat(document.getElementById('mFp2').value);
+  const fzKhz = parseFloat(document.getElementById('mFz').value);
+  const dlyTs = parseFloat(document.getElementById('mDly').value);
+
+  const Ts = 1e-5; // 100kHz reference
+  const Td = dlyTs * Ts;
+  document.getElementById('mGainVal').textContent = gainDb.toFixed(1) + ' dB';
+  document.getElementById('mFp2Val').textContent = fp2Khz.toFixed(1) + ' kHz';
+  document.getElementById('mFzVal').textContent = fzKhz.toFixed(1) + ' kHz';
+  document.getElementById('mDlyVal').textContent = `${dlyTs.toFixed(2)} Ts (${(Td*1e6).toFixed(1)}μs)`;
+
+  // T(s) = K * (1 + s/wz) / ( (s/w_norm) * (1 + s/wp2) ) * exp(-s*Td)
+  // Let's normalize w_norm = 2*pi*500Hz so Gain=0dB has fc=500Hz baseline
+  const K = Math.pow(10, gainDb / 20);
+  const wNorm = 2 * Math.PI * 500;
+  const wz = 2 * Math.PI * fzKhz * 1e3;
+  const wp2 = 2 * Math.PI * fp2Khz * 1e3;
+
+  const freqs = makeLogFreqs(50, 50000, 260);
+  const magDb = [], phDeg = [];
+  freqs.forEach(f => {
+    const s = C(0, 2 * Math.PI * f);
+    const num = C(1, (2 * Math.PI * f) / wz);
+    const den1 = C(0, (2 * Math.PI * f) / wNorm);
+    const den2 = C(1, (2 * Math.PI * f) / wp2);
+    const mag = K * cAbs(num) / (cAbs(den1) * cAbs(den2));
+    // Exact continuous phase avoids wrap ambiguity
+    const ph = -90 + (Math.atan2(f, fzKhz * 1e3) - Math.atan2(f, fp2Khz * 1e3)) * 180 / Math.PI - 360 * f * Td;
+    magDb.push(20 * Math.log10(mag));
+    phDeg.push(ph);
+  });
+
+  const m = findMargins(freqs, magDb, phDeg);
+  const dlyLossFc = m.fc ? -360 * m.fc * Td : 0;
+
+  const fcEl = document.getElementById('mOutFc');
+  const pmEl = document.getElementById('mOutPm');
+  const f180El = document.getElementById('mOutF180');
+  const gmEl = document.getElementById('mOutGm');
+  const dlyEl = document.getElementById('mOutDlyPh');
+
+  fcEl.textContent = fmtFreq(m.fc);
+  pmEl.textContent = m.pm != null ? m.pm.toFixed(1) + '°' : '無交越';
+  pmEl.className = m.pm == null ? '' : (m.pm >= 45 ? 'status-ok' : (m.pm >= 20 ? 'status-warn' : 'status-bad'));
+  f180El.textContent = fmtFreq(m.f180);
+  gmEl.textContent = m.gm != null ? m.gm.toFixed(1) + ' dB' : '> 40 dB';
+  gmEl.className = m.gm == null ? 'status-ok' : (m.gm >= 6 ? 'status-ok' : (m.gm >= 2 ? 'status-warn' : 'status-bad'));
+  dlyEl.textContent = dlyLossFc.toFixed(1) + '°';
+
+  const col = getThemeColors();
+  drawBodePlot(document.getElementById('marginBodeCanvas'), {
+    freqs, fMin: 50, fMax: 50000, magRange: [-40, 50], phRange: [-240, 0],
+    curves: [{ label: '開迴路 T(f)', color: col.accent, magDb, phDeg }],
+    markers: m, nyquistFreq: 50000,
+    readoutEl: document.getElementById('marginBodeReadout')
+  });
+
+  // Closed-loop unit step simulation (dt = 1 us over 3 ms)
+  const dt = 1e-6, N = 3000;
+  const dlySteps = Math.round(Td / dt);
+  const dlyBuf = new Float64Array(Math.max(1, dlySteps + 1));
+  let head = 0;
+  // T(s) = (K*wNorm) * (1/s + 1/wz) / (1 + s/wp2)
+  // Let e_delayed feed into P+I -> x1, then LPF wp2 -> y
+  let integ = 0, y = 0;
+  const yArr = new Float64Array(N);
+  let unstable = false;
+  for (let i = 0; i < N; i++) {
+    const e = 1.0 - y;
+    const pPlusI = K * wNorm * (integ + e / wz);
+    integ += e * dt;
+    // delay ring buffer
+    dlyBuf[head] = pPlusI;
+    const rIdx = (head - dlySteps + dlyBuf.length) % dlyBuf.length;
+    const u_dly = dlySteps === 0 ? pPlusI : dlyBuf[rIdx];
+    head = (head + 1) % dlyBuf.length;
+    // LPF pole wp2
+    y += wp2 * (u_dly - y) * dt;
+    if (Math.abs(y) > 8 || !isFinite(y)) { unstable = true; y = Math.max(-8, Math.min(8, y || 0)); }
+    yArr[i] = y;
+  }
+
+  // Draw Step Canvas
+  const sCan = document.getElementById('marginStepCanvas');
+  const { ctx, w, h } = setupHiDPI(sCan);
+  ctx.fillStyle = col.bg; ctx.fillRect(0, 0, w, h);
+  const pL = 44, pR = 16, pT = 22, pB = 26;
+  const pW = w - pL - pR, pH = h - pT - pB;
+  const yMin = -0.2, yMax = 2.0;
+  const sx = i => pL + pW * (i / (N - 1));
+  const sy = v => pT + pH * (yMax - Math.max(yMin, Math.min(yMax, v))) / (yMax - yMin);
+
+  ctx.strokeStyle = col.grid; ctx.lineWidth = 1; ctx.font = '11px monospace';
+  [0, 0.5, 1.0, 1.5, 2.0].forEach(v => {
+    const yy = sy(v);
+    ctx.strokeStyle = v === 1.0 ? col.emerald : col.grid;
+    ctx.setLineDash(v === 1.0 ? [4, 3] : []);
+    ctx.beginPath(); ctx.moveTo(pL, yy); ctx.lineTo(pL + pW, yy); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = col.text; ctx.textAlign = 'right';
+    ctx.fillText(v.toFixed(1), pL - 6, yy + 4);
+  });
+  [0, 1, 2, 3].forEach(ms => {
+    const xx = pL + pW * (ms / 3);
+    ctx.strokeStyle = col.grid;
+    ctx.beginPath(); ctx.moveTo(xx, pT); ctx.lineTo(xx, pT + pH); ctx.stroke();
+    ctx.fillStyle = col.text; ctx.textAlign = 'center';
+    ctx.fillText(ms + ' ms', xx, pT + pH + 15);
+  });
+
+  ctx.strokeStyle = unstable || (m.pm != null && m.pm <= 5) ? col.rose : col.teal;
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  for (let i = 0; i < N; i += 2) {
+    const xx = sx(i), yy = sy(yArr[i]);
+    if (i === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+  }
+  ctx.stroke();
+
+  ctx.fillStyle = unstable || (m.pm != null && m.pm <= 5) ? col.rose : col.text;
+  ctx.textAlign = 'left';
+  ctx.fillText(unstable ? '⚠️ PM ≤ 0°：系統發散震盪！(實機已炸機)' : '目標穩態 = 1.0 (綠色虛線)', pL + 8, pT + 14);
+}
+['mGain', 'mFp2', 'mFz', 'mDly'].forEach(id => document.getElementById(id).addEventListener('input', updateMarginExplorer));
+
+// ============================================================================
+// 6. Interactive 3 (Ch 5): Pole-Zero Playground & Z-Plane Unit Circle
+// ============================================================================
+function updatePZPlayground() {
+  const hasOrigin = document.getElementById('pzOriginP').checked;
+  const hasZ1 = document.getElementById('pzZ1On').checked;
+  const hasP1 = document.getElementById('pzP1On').checked;
+  const hasRhp = document.getElementById('pzRhpOn').checked;
+  const fs = parseFloat(document.getElementById('pzFs').value) * 1e3;
+  const fz1 = parseFloat(document.getElementById('pzFz1').value) * 1e3;
+  const fp1 = parseFloat(document.getElementById('pzFp1').value) * 1e3;
+  const fRhp = parseFloat(document.getElementById('pzRhp').value) * 1e3;
+
+  document.getElementById('pzFsVal').textContent = (fs / 1e3).toFixed(0) + ' kHz';
+  document.getElementById('pzFz1Val').textContent = (fz1 / 1e3).toFixed(1) + ' kHz';
+  document.getElementById('pzFp1Val').textContent = (fp1 / 1e3).toFixed(1) + ' kHz';
+  document.getElementById('pzRhpVal').textContent = (fRhp / 1e3).toFixed(1) + ' kHz';
+
+  const freqs = makeLogFreqs(20, fs * 0.49, 250);
+  const magDb = [], phDeg = [];
+  const wz1 = 2 * Math.PI * fz1, wp1 = 2 * Math.PI * fp1, wrhp = 2 * Math.PI * fRhp;
+  const wRef = 2 * Math.PI * 500;
+
+  freqs.forEach(f => {
+    const w = 2 * Math.PI * f;
+    let mag = 1.0, ph = 0.0;
+    if (hasOrigin) { mag *= wRef / w; ph -= 90; }
+    if (hasZ1) { mag *= Math.hypot(1, w / wz1); ph += Math.atan2(w, wz1) * 180 / Math.PI; }
+    if (hasP1) { mag /= Math.hypot(1, w / wp1); ph -= Math.atan2(w, wp1) * 180 / Math.PI; }
+    if (hasRhp) { mag *= Math.hypot(1, w / wrhp); ph -= Math.atan2(w, wrhp) * 180 / Math.PI; }
+    magDb.push(20 * Math.log10(mag));
+    phDeg.push(ph);
+  });
+
+  const col = getThemeColors();
+  drawBodePlot(document.getElementById('pzBodeCanvas'), {
+    freqs, fMin: 20, fMax: fs * 0.49, magRange: [-40, 40], phRange: [-225, 135],
+    curves: [{ label: '組合波德圖 H(f)', color: col.purple, magDb, phDeg }],
+    nyquistFreq: fs / 2,
+    readoutEl: document.getElementById('pzBodeReadout')
+  });
+
+  // Draw Z-Plane Unit Circle
+  const zCan = document.getElementById('pzMapCanvas');
+  const { ctx, w, h } = setupHiDPI(zCan);
+  ctx.fillStyle = col.bg; ctx.fillRect(0, 0, w, h);
+  const cx = w * 0.5, cy = h * 0.52;
+  const rUnit = Math.min(w, h) * 0.34;
+
+  // Axes & unit circle
+  ctx.strokeStyle = col.grid; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(cx - rUnit * 1.35, cy); ctx.lineTo(cx + rUnit * 1.35, cy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx, cy - rUnit * 1.25); ctx.lineTo(cx, cy + rUnit * 1.25); ctx.stroke();
+
+  ctx.strokeStyle = col.emerald; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(cx, cy, rUnit, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = col.text; ctx.font = '11px monospace';
+  ctx.textAlign = 'left'; ctx.fillText('+1 (DC)', cx + rUnit + 5, cy + 4);
+  ctx.textAlign = 'right'; ctx.fillText('-1 (fs/2)', cx - rUnit - 5, cy + 4);
+  ctx.textAlign = 'center'; ctx.fillText('Z-Plane 單位圓 (|z|=1)', cx, 18);
+
+  const Ts = 1 / fs;
+  const tustinZ = sReal => (1 + 0.5 * sReal * Ts) / (1 - 0.5 * sReal * Ts);
+
+  const drawX = (zVal, color, lbl) => {
+    const px = cx + zVal * rUnit, py = cy;
+    ctx.strokeStyle = color; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(px - 6, py - 6); ctx.lineTo(px + 6, py + 6);
+    ctx.moveTo(px + 6, py - 6); ctx.lineTo(px - 6, py + 6);
+    ctx.stroke();
+    ctx.fillStyle = color; ctx.textAlign = 'center';
+    ctx.fillText(lbl, px, py - 11);
+  };
+  const drawO = (zVal, color, lbl) => {
+    const px = cx + zVal * rUnit, py = cy;
+    ctx.strokeStyle = color; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = color; ctx.textAlign = 'center';
+    ctx.fillText(lbl, px, py + 19);
+  };
+
+  if (hasOrigin) drawX(1.0, col.rose, 'z=1(積分)');
+  if (hasP1) drawX(tustinZ(-wp1), col.rose, 'fp1');
+  if (hasZ1) drawO(tustinZ(-wz1), col.accent, 'fz1');
+  if (hasRhp) drawO(tustinZ(+wrhp), col.amber, 'RHPZ(|z|>1!)');
+}
+['pzOriginP', 'pzZ1On', 'pzP1On', 'pzRhpOn'].forEach(id => document.getElementById(id).addEventListener('change', updatePZPlayground));
+['pzFs', 'pzFz1', 'pzFp1', 'pzRhp'].forEach(id => document.getElementById(id).addEventListener('input', updatePZPlayground));
+
+// ============================================================================
+// 7. Interactive 4 (Ch 6): PI vs 2P2Z vs 3P3Z Comparator
+// ============================================================================
+let c6Show = 'all';
+function updateCompCompare() {
+  const Kp = parseFloat(document.getElementById('c6Kp').value);
+  const fz1 = parseFloat(document.getElementById('c6Fz1').value) * 1e3;
+  const fz2 = parseFloat(document.getElementById('c6Fz2').value) * 1e3;
+  const fp1 = parseFloat(document.getElementById('c6Fp').value) * 1e3;
+  const fp2 = Math.min(48000, fp1 * 2);
+
+  document.getElementById('c6KpVal').textContent = Kp.toFixed(1);
+  document.getElementById('c6Fz1Val').textContent = (fz1 / 1e3).toFixed(1) + ' kHz';
+  document.getElementById('c6Fz2Val').textContent = (fz2 / 1e3).toFixed(1) + ' kHz';
+  document.getElementById('c6FpVal').textContent = `${(fp1/1e3).toFixed(1)} / ${(fp2/1e3).toFixed(1)} kHz`;
+
+  const fs = 100000;
+  const freqs = makeLogFreqs(20, 49000, 250);
+  const wz1 = 2 * Math.PI * fz1, wz2 = 2 * Math.PI * fz2;
+  const wp1 = 2 * Math.PI * fp1, wp2 = 2 * Math.PI * fp2;
+
+  const piM = [], piP = [], p2M = [], p2P = [], p3M = [], p3P = [];
+  freqs.forEach(f => {
+    const w = 2 * Math.PI * f;
+    // PI: Kp * (1 + wz1/s)
+    const gPi = Kp * Math.hypot(1, wz1 / w);
+    const phPi = -90 + Math.atan2(w, wz1) * 180 / Math.PI;
+    piM.push(20 * Math.log10(gPi)); piP.push(phPi);
+
+    // 2P2Z (Type II): PI / (1 + s/wp1)
+    const g2 = gPi / Math.hypot(1, w / wp1);
+    const ph2 = phPi - Math.atan2(w, wp1) * 180 / Math.PI;
+    p2M.push(20 * Math.log10(g2)); p2P.push(ph2);
+
+    // 3P3Z (Type III): PI * (1 + s/wz2) / ((1 + s/wp1)*(1 + s/wp2))
+    const g3 = gPi * Math.hypot(1, w / wz2) / (Math.hypot(1, w / wp1) * Math.hypot(1, w / wp2));
+    const ph3 = phPi + (Math.atan2(w, wz2) - Math.atan2(w, wp1) - Math.atan2(w, wp2)) * 180 / Math.PI;
+    p3M.push(20 * Math.log10(g3)); p3P.push(ph3);
+  });
+
+  const col = getThemeColors();
+  const curves = [];
+  if (c6Show === 'all' || c6Show === 'pi') curves.push({ label: 'PI (1P1Z)', color: col.accent, magDb: piM, phDeg: piP });
+  if (c6Show === 'all' || c6Show === '2p2z') curves.push({ label: '2P2Z (Type II)', color: col.emerald, magDb: p2M, phDeg: p2P });
+  if (c6Show === 'all' || c6Show === '3p3z') curves.push({ label: '3P3Z (Type III)', color: col.amber, magDb: p3M, phDeg: p3P });
+
+  drawBodePlot(document.getElementById('compCompareCanvas'), {
+    freqs, fMin: 20, fMax: 49000, magRange: [-20, 50], phRange: [-135, 90],
+    curves, readoutEl: document.getElementById('compCompareReadout')
+  });
+}
+document.getElementById('compDemoBtns').addEventListener('click', e => {
+  if (!e.target.matches('.pill-btn')) return;
+  document.querySelectorAll('#compDemoBtns .pill-btn').forEach(b => b.classList.remove('active'));
+  e.target.classList.add('active');
+  c6Show = e.target.dataset.show;
+  updateCompCompare();
+});
+['c6Kp', 'c6Fz1', 'c6Fz2', 'c6Fp'].forEach(id => document.getElementById(id).addEventListener('input', updateCompCompare));
+
+// ============================================================================
+// 8. Discretization Helpers (Tustin & Pre-warped Tustin)
+// ============================================================================
+function warpW(f, fs, prewarp) {
+  const w = 2 * Math.PI * f;
+  if (!prewarp) return w;
+  const ratio = Math.min(0.49, f / fs);
+  return 2 * fs * Math.tan(Math.PI * ratio);
+}
+
+function tustinPI(Kp, fz1, fs, prewarp = false) {
+  const Ts = 1 / fs;
+  const wz = warpW(fz1, fs, prewarp);
+  const Ki = Kp * wz;
+  return {
+    Kp, Ki, kiTsHalf: 0.5 * Ki * Ts,
+    b: [Kp + 0.5 * Ki * Ts, -Kp + 0.5 * Ki * Ts],
+    a: [1.0, -1.0]
+  };
+}
+
+// 1 + s/w -> (1 + c/w) + (1 - c/w) z^-1
+function tustinFirstOrderPoly(w, fs) {
+  const c = 2 * fs;
+  return [1 + c / w, 1 - c / w];
+}
+
+function tustinLPF2(fc, zeta, fs, prewarp = false) {
+  const w0 = warpW(fc, fs, prewarp);
+  const k = w0 / (2 * fs);
+  const k2 = k * k;
+  const norm = 1 + 2 * zeta * k + k2;
+  return {
+    b: [k2 / norm, 2 * k2 / norm, k2 / norm],
+    a: [1.0, (2 * (k2 - 1)) / norm, (1 - 2 * zeta * k + k2) / norm]
+  };
+}
+
+function tustinLead2P(fz2, fp1, fp2, fs, prewarp = false) {
+  const wz2 = warpW(fz2, fs, prewarp);
+  const wp1 = warpW(fp1, fs, prewarp);
+  const wp2 = warpW(fp2, fs, prewarp);
+  const num = convolve([1, 1], tustinFirstOrderPoly(wz2, fs)); // * (1+z^-1) because 1 more pole than zero
+  const den = convolve(tustinFirstOrderPoly(wp1, fs), tustinFirstOrderPoly(wp2, fs));
+  const norm = den[0];
+  return {
+    b: num.map(v => v / norm),
+    a: den.map(v => v / norm)
+  };
+}
+
+function tustinBiquadGeneral(fz, zetaZ, fp, zetaP, fs, prewarp = false) {
+  const wz = warpW(fz, fs, prewarp);
+  const wp = warpW(fp, fs, prewarp);
+  const c = 2 * fs;
+  const poly = (w, zeta) => {
+    const k = c / w;
+    return [1 + 2 * zeta * k + k * k, 2 - 2 * k * k, 1 - 2 * zeta * k + k * k];
+  };
+  const num = poly(wz, zetaZ);
+  const den = poly(wp, zetaP);
+  const norm = den[0];
+  return {
+    b: num.map(v => v / norm),
+    a: den.map(v => v / norm)
+  };
+}
+
+// ============================================================================
+// 9. Interactive 5 (Ch 7): Bode to Z-Domain Calculator
+// ============================================================================
+let calcType = 'pi';
+function updateCalcTool() {
+  document.getElementById('calcFz2Box').style.display = calcType === '3p3z' ? 'block' : 'none';
+  document.getElementById('calcFp1Box').style.display = calcType === 'pi' ? 'none' : 'block';
+  document.getElementById('calcFp2Box').style.display = calcType === '3p3z' ? 'block' : 'none';
+
+  const fs = Math.max(1000, parseFloat(document.getElementById('calcFs').value) * 1e3 || 100000);
+  const Kp = Math.max(0.001, parseFloat(document.getElementById('calcKp').value) || 1.0);
+  const fz1 = Math.max(1, parseFloat(document.getElementById('calcFz1').value) || 500);
+  const fz2 = Math.max(1, parseFloat(document.getElementById('calcFz2').value) || 2000);
+  const fp1 = Math.max(10, parseFloat(document.getElementById('calcFp1').value) || 15000);
+  const fp2 = Math.max(10, parseFloat(document.getElementById('calcFp2').value) || 25000);
+  const prewarp = document.getElementById('calcPrewarp').checked;
+
+  const pi = tustinPI(Kp, fz1, fs, prewarp);
+  let bZ = pi.b, aZ = pi.a;
+
+  if (calcType === '2p2z') {
+    // PI * 1/(1 + s/wp1) -> extra (1 + z^-1) in num, (1+c/wp1)+(1-c/wp1)z^-1 in den
+    const wp1 = warpW(fp1, fs, prewarp);
+    const num = convolve(pi.b, [1, 1]);
+    const den = convolve(pi.a, tustinFirstOrderPoly(wp1, fs));
+    const norm = den[0];
+    bZ = num.map(v => v / norm);
+    aZ = den.map(v => v / norm);
+  } else if (calcType === '3p3z') {
+    const h = tustinLead2P(fz2, fp1, fp2, fs, prewarp);
+    bZ = convolve(pi.b, h.b);
+    aZ = convolve(pi.a, h.a);
+  }
+
+  // Evaluate S vs Z Bode
+  const freqs = makeLogFreqs(20, fs * 0.495, 240);
+  const sMag = [], sPh = [], zMag = [], zPhRaw = [];
+  const wz1 = 2 * Math.PI * fz1, wz2 = 2 * Math.PI * fz2;
+  const wp1 = 2 * Math.PI * fp1, wp2 = 2 * Math.PI * fp2;
+
+  freqs.forEach(f => {
+    const w = 2 * Math.PI * f;
+    let mag = Kp * Math.hypot(1, wz1 / w);
+    let ph = -90 + Math.atan2(w, wz1) * 180 / Math.PI;
+    if (calcType === '2p2z') {
+      mag /= Math.hypot(1, w / wp1);
+      ph -= Math.atan2(w, wp1) * 180 / Math.PI;
+    } else if (calcType === '3p3z') {
+      mag *= Math.hypot(1, w / wz2) / (Math.hypot(1, w / wp1) * Math.hypot(1, w / wp2));
+      ph += (Math.atan2(w, wz2) - Math.atan2(w, wp1) - Math.atan2(w, wp2)) * 180 / Math.PI;
+    }
+    sMag.push(20 * Math.log10(mag));
+    sPh.push(ph);
+
+    const hz = evalTFZ(bZ, aZ, f, fs);
+    zMag.push(20 * Math.log10(Math.max(1e-8, cAbs(hz))));
+    zPhRaw.push(cArgDeg(hz));
+  });
+  const zPh = unwrapDegArray(zPhRaw, sPh[0]);
+
+  const col = getThemeColors();
+  drawBodePlot(document.getElementById('calcBodeCanvas'), {
+    freqs, fMin: 20, fMax: fs * 0.495, magRange: [-30, 50], phRange: [-180, 90],
+    nyquistFreq: fs / 2,
+    curves: [
+      { label: '類比 S-domain', color: col.axis, dashed: true, magDb: sMag, phDeg: sPh },
+      { label: '數位 Z-domain', color: col.teal, magDb: zMag, phDeg: zPh }
+    ],
+    readoutEl: document.getElementById('calcBodeReadout')
+  });
+
+  // Format C Code output
+  const fmt = v => (v >= 0 ? ' ' : '') + v.toFixed(7) + 'f';
+  let code = `// 取樣頻率 fs = ${(fs/1000).toFixed(1)} kHz (Ts = ${(1e6/fs).toFixed(2)} us)\n`;
+  code += `// 轉折點：fz1=${fz1}Hz` + (calcType==='3p3z'?`, fz2=${fz2}Hz`:'') + (calcType!=='pi'?`, fp1=${fp1}Hz`:'') + (calcType==='3p3z'?`, fp2=${fp2}Hz`:'') + `\n`;
+  code += `// 格式：y[n] = b0*e[n] + b1*e[n-1]... - a1*y[n-1]...\n\n`;
+  bZ.forEach((v, i) => code += `const float b${i} = ${fmt(v)};\n`);
+  for (let i = 1; i < aZ.length; i++) code += `const float a${i} = ${fmt(aZ[i])};  // (若用 +a 寫法請取負號 ${fmt(-aZ[i])})\n`;
+  code += `\n// 等價並聯 PI 參數：Kp = ${pi.Kp.toFixed(5)}f, Ki = ${pi.Ki.toFixed(2)}f\n`;
+  if (calcType === 'pi') {
+    code += `float y = b0*e + b1*e1 - a1*y1;\n`;
+  } else if (calcType === '2p2z') {
+    code += `float y = b0*e + b1*e1 + b2*e2 - a1*y1 - a2*y2;\n`;
+  } else {
+    code += `float y = b0*e + b1*e1 + b2*e2 + b3*e3\n        - a1*y1 - a2*y2 - a3*y3;\n`;
+  }
+  document.getElementById('calcCodeOut').textContent = code;
+}
+
+document.getElementById('calcTypeBtns').addEventListener('click', e => {
+  if (!e.target.matches('.pill-btn')) return;
+  document.querySelectorAll('#calcTypeBtns .pill-btn').forEach(b => b.classList.remove('active'));
+  e.target.classList.add('active');
+  calcType = e.target.dataset.type;
+  updateCalcTool();
+});
+['calcFs', 'calcKp', 'calcFz1', 'calcFz2', 'calcFp1', 'calcFp2', 'calcPrewarp']
+  .forEach(id => document.getElementById(id).addEventListener('input', updateCalcTool));
+
+// ============================================================================
+// 10. Interactive 6 (Ch 8): 3-Phase LLC Workbench & Reverse Inspector
+// ============================================================================
+const LLC_CONST = { fMin: 70e3, fMax: 150e3, fr: 100e3, Ln: 4.5, Vref: 48.0, VadcFs: 60.0 };
+LLC_CONST.Tmin = 1 / LLC_CONST.fMax;
+LLC_CONST.Tmax = 1 / LLC_CONST.fMin;
+LLC_CONST.VrefPu = LLC_CONST.Vref / LLC_CONST.VadcFs;
+
+function fswFromU(u) {
+  const uc = Math.max(0, Math.min(1, u));
+  return 1 / (LLC_CONST.Tmin + uc * (LLC_CONST.Tmax - LLC_CONST.Tmin));
+}
+function llcGainM(fn, Ln, Q) {
+  const a = 1 + (1 / Ln) * (1 - 1 / (fn * fn));
+  const b = Q * (fn - 1 / fn);
+  return 1 / Math.sqrt(a * a + b * b);
+}
+
+let prevLlcHsfType = 'lpf2';
+function updateLLCWorkbench() {
+  const scen = document.getElementById('llcScenario').value;
+  const hsfType = document.getElementById('llcHsfType').value;
+  const fs = parseFloat(document.getElementById('llcFs').value) * 1e3;
+  const Kp = parseFloat(document.getElementById('llcKp').value);
+  const fz1 = parseFloat(document.getElementById('llcFz1').value);
+  const p1Val = parseFloat(document.getElementById('llcHsfP1').value);
+  const z2Val = parseFloat(document.getElementById('llcHsfZ2').value);
+
+  document.getElementById('llcFsVal').textContent = (fs / 1e3).toFixed(0) + ' kHz';
+  document.getElementById('llcKpVal').textContent = Kp.toFixed(1);
+  document.getElementById('llcFz1Val').textContent = fz1.toFixed(0) + ' Hz';
+
+  // Adjust HSF input label/bounds cleanly only when type changes
+  const p1Lbl = document.getElementById('llcHsfP1Lbl');
+  const p2Lbl = document.getElementById('llcHsfP2Lbl');
+  const p2Input = document.getElementById('llcHsfP2');
+  const z2Box = document.getElementById('llcHsfZ2Box');
+
+  if (hsfType !== prevLlcHsfType) {
+    if (hsfType === 'lpf2') {
+      p2Input.min = 0.3; p2Input.max = 1.2; p2Input.step = 0.02; p2Input.value = 0.707;
+    } else if (hsfType === 'lead2p') {
+      p2Input.min = 5; p2Input.max = 45; p2Input.step = 0.5; p2Input.value = 24;
+    } else {
+      p2Input.min = 5; p2Input.max = 45; p2Input.step = 0.5; p2Input.value = 25;
+    }
+    prevLlcHsfType = hsfType;
+  }
+
+  if (hsfType === 'lpf2') {
+    p1Lbl.textContent = 'HSF 截止頻率 f_stop';
+    p2Lbl.textContent = 'HSF 阻尼比 ζ (0.707=Butterworth)';
+    z2Box.style.display = 'none';
+    document.getElementById('llcHsfP1Val').textContent = p1Val.toFixed(1) + ' kHz';
+    document.getElementById('llcHsfP2Val').textContent = parseFloat(p2Input.value).toFixed(2);
+  } else if (hsfType === 'lead2p') {
+    p1Lbl.textContent = 'HSF 極點 fp1';
+    p2Lbl.textContent = 'HSF 第二極點 fp2 (kHz)';
+    z2Box.style.display = 'block';
+    document.getElementById('llcHsfP1Val').textContent = p1Val.toFixed(1) + ' kHz';
+    document.getElementById('llcHsfP2Val').textContent = parseFloat(p2Input.value).toFixed(1) + ' kHz';
+    document.getElementById('llcHsfZ2Val').textContent = z2Val.toFixed(1) + ' kHz';
+  } else {
+    p1Lbl.textContent = 'HSF 低通極點 fp';
+    p2Lbl.textContent = 'HSF 陷波頻率 f_notch (kHz)';
+    z2Box.style.display = 'none';
+    document.getElementById('llcHsfP1Val').textContent = p1Val.toFixed(1) + ' kHz';
+    document.getElementById('llcHsfP2Val').textContent = parseFloat(p2Input.value).toFixed(1) + ' kHz';
+  }
+
+  const p2Now = parseFloat(p2Input.value);
+
+  // Build PI & HSF discrete coefficients
+  const pi = tustinPI(Kp, fz1, fs, false);
+  let hsf;
+  if (hsfType === 'lpf2') hsf = tustinLPF2(p1Val * 1e3, p2Now, fs, false);
+  else if (hsfType === 'lead2p') hsf = tustinLead2P(z2Val * 1e3, p1Val * 1e3, p2Now * 1e3, fs, false);
+  else hsf = tustinBiquadGeneral(p2Now * 1e3, 0.03, p1Val * 1e3, 0.707, fs, false);
+
+  const B3 = convolve(pi.b, hsf.b);
+  const A3 = convolve(pi.a, hsf.a);
+  const dcHsf = (hsf.b[0] + hsf.b[1] + hsf.b[2]) / (1 + hsf.a[1] + hsf.a[2]);
+  document.getElementById('llcOutDc').textContent = dcHsf.toFixed(6);
+
+  // Scenario Plant Parameters
+  const SCEN = {
+    heavy: { Vin: 46.5, Q: 0.42, droop: 5.2, fpRc: 1200, fpTk: 14000, zetaTk: 0.55 },
+    nom:   { Vin: 49.0, Q: 0.25, droop: 2.8, fpRc: 600,  fpTk: 20000, zetaTk: 0.62 },
+    light: { Vin: 51.0, Q: 0.08, droop: 0.8, fpRc: 200,  fpTk: 32000, zetaTk: 0.70 }
+  }[scen];
+
+  // Solve operating u0
+  let u0 = 0.5, bestErr = Infinity;
+  for (let i = 0; i <= 1000; i++) {
+    const u = i / 1000;
+    const v = SCEN.Vin * llcGainM(fswFromU(u) / LLC_CONST.fr, LLC_CONST.Ln, SCEN.Q) - SCEN.droop;
+    if (Math.abs(v - LLC_CONST.Vref) < bestErr) { bestErr = Math.abs(v - LLC_CONST.Vref); u0 = u; }
+  }
+  const du = 1e-4;
+  const vUp = SCEN.Vin * llcGainM(fswFromU(u0 + du) / LLC_CONST.fr, LLC_CONST.Ln, SCEN.Q);
+  const vDn = SCEN.Vin * llcGainM(fswFromU(u0 - du) / LLC_CONST.fr, LLC_CONST.Ln, SCEN.Q);
+  const G0pu = (vUp - vDn) / (2 * du * LLC_CONST.VadcFs);
+  const fsw0 = fswFromU(u0);
+
+  document.getElementById('llcOutU0').textContent = u0.toFixed(3);
+  document.getElementById('llcOutFsw').textContent = (fsw0 / 1e3).toFixed(1) + ' kHz';
+
+  // Evaluate Bode across 20 Hz .. 0.49*fs
+  const freqs = makeLogFreqs(20, fs * 0.49, 250);
+  const Td = 1.25 / fs; // ZOH + ISR delay
+  const gpM = [], gpP = [], gcM = [], gcPraw = [], totM = [], totPraw = [];
+  freqs.forEach(f => {
+    const s = C(0, 2 * Math.PI * f);
+    const wRc = 2 * Math.PI * SCEN.fpRc, wTk = 2 * Math.PI * SCEN.fpTk;
+    const gpRc = cDiv(C(1, 0), C(1, (2 * Math.PI * f) / wRc));
+    const gpTk = cDiv(C(wTk * wTk, 0), C(wTk * wTk - (2 * Math.PI * f) ** 2, 2 * SCEN.zetaTk * wTk * (2 * Math.PI * f)));
+    const gpDly = cExp(C(0, -(2 * Math.PI * f) * Td));
+    const gp = cMul(C(G0pu, 0), cMul(gpRc, cMul(gpTk, gpDly)));
+
+    const gPi = evalTFZ(pi.b, pi.a, f, fs);
+    const gH = evalTFZ(hsf.b, hsf.a, f, fs);
+    const gc = cMul(gPi, gH);
+    const T = cMul(gp, gc);
+
+    gpM.push(20 * Math.log10(Math.max(1e-7, cAbs(gp))));
+    // analytic unwrapped plant phase
+    const phPlant = -(Math.atan2(f, SCEN.fpRc) + Math.atan2(2 * SCEN.zetaTk * (f / SCEN.fpTk), 1 - (f / SCEN.fpTk) ** 2)) * 180 / Math.PI - 360 * f * Td;
+    gpP.push(phPlant);
+
+    gcM.push(20 * Math.log10(Math.max(1e-7, cAbs(gc))));
+    gcPraw.push(cArgDeg(gc));
+    totM.push(20 * Math.log10(Math.max(1e-7, cAbs(T))));
+    totPraw.push(cArgDeg(T));
+  });
+
+  const gcP = unwrapDegArray(gcPraw, -90);
+  const totP = freqs.map((_, i) => gpP[i] + gcP[i]);
+  const m = findMargins(freqs, totM, totP);
+
+  document.getElementById('llcOutFc').textContent = fmtFreq(m.fc);
+  const pmEl = document.getElementById('llcOutPm');
+  pmEl.textContent = m.pm != null ? m.pm.toFixed(1) + '°' : '無交越';
+  pmEl.className = m.pm == null ? '' : (m.pm >= 45 ? 'status-ok' : (m.pm >= 25 ? 'status-warn' : 'status-bad'));
+  const gmEl = document.getElementById('llcOutGm');
+  gmEl.textContent = m.gm != null ? m.gm.toFixed(1) + ' dB' : '> 40 dB';
+  gmEl.className = m.gm == null ? 'status-ok' : (m.gm >= 6 ? 'status-ok' : (m.gm >= 2 ? 'status-warn' : 'status-bad'));
+
+  const col = getThemeColors();
+  drawBodePlot(document.getElementById('llcBodeCanvas'), {
+    freqs, fMin: 20, fMax: fs * 0.49, magRange: [-50, 50], phRange: [-250, 60],
+    nyquistFreq: fs / 2, markers: m,
+    curves: [
+      { label: 'Plant Gp', color: col.accent, dashed: true, magDb: gpM, phDeg: gpP },
+      { label: '3P3Z (HSF→PI)', color: col.purple, dashed: true, magDb: gcM, phDeg: gcP },
+      { label: 'Total Loop T', color: col.amber, width: 2.5, magDb: totM, phDeg: totP }
+    ],
+    readoutEl: document.getElementById('llcBodeReadout')
+  });
+
+  // Discrete Time-Domain Load Step Simulation (20% -> 80% Load @ t = 1 ms)
+  const Ts = 1 / fs;
+  const tEnd = 0.006; // 6 ms
+  const N = Math.floor(tEnd / Ts);
+  const Q0 = 0.08, droop0 = 0.8, fpRc0 = 250;
+  const Q1 = 0.42, droop1 = 5.2, fpRc1 = 1200;
+  const VinSim = 50.0;
+
+  // Solve initial steady state u_init for Q0
+  let uInit = 0.36, eBest = Infinity;
+  for (let i = 0; i <= 1000; i++) {
+    const u = i / 1000;
+    const v = VinSim * llcGainM(fswFromU(u) / LLC_CONST.fr, LLC_CONST.Ln, Q0) - droop0;
+    if (Math.abs(v - LLC_CONST.Vref) < eBest) { eBest = Math.abs(v - LLC_CONST.Vref); uInit = u; }
+  }
+
+  // 先進 HSF 再進 PI：穩態時 e = 0，故 HSF 延遲狀態 d1, d2 與 eFiltPrev 自然為 0！
+  let d1 = 0, d2 = 0;
+  let integ = uInit, eFiltPrev = 0;
+  let uDelayed = uInit, xTk = LLC_CONST.Vref, vTk = 0, vout = LLC_CONST.Vref;
+
+  const tArr = [], vArr = [], uArr = [];
+  for (let n = 0; n < N; n++) {
+    const tMs = n * Ts * 1e3;
+    const stepped = tMs >= 1.0;
+    const Q = stepped ? Q1 : Q0;
+    const droop = stepped ? droop1 : droop0;
+    const wRc = 2 * Math.PI * (stepped ? fpRc1 : fpRc0);
+    const wTk = 2 * Math.PI * SCEN.fpTk;
+
+    const e = LLC_CONST.VrefPu - (vout / LLC_CONST.VadcFs);
+
+    // Stage 1: High Stop Filter (2P2Z TDF-II on error e)
+    const eFilt = hsf.b[0] * e + d1;
+    d1 = hsf.b[1] * e - hsf.a[1] * eFilt + d2;
+    d2 = hsf.b[2] * e - hsf.a[2] * eFilt;
+
+    // Stage 2: PI (Tustin + Final [0, 1] Clamp & Anti-Windup)
+    const pTerm = Kp * eFilt;
+    const iNext = integ + pi.kiTsHalf * (eFilt + eFiltPrev);
+    eFiltPrev = eFilt;
+    const uRaw = pTerm + iNext;
+    const uNext = Math.max(0, Math.min(1, uRaw));
+    if ((uRaw === uNext) || (uRaw > 1 && eFilt < 0) || (uRaw < 0 && eFilt > 0)) {
+      integ = Math.max(0, Math.min(1, iNext));
+    }
+
+    // 4 substeps for plant continuous dynamics
+    const dt = Ts / 4;
+    const vTgt = VinSim * llcGainM(fswFromU(uDelayed) / LLC_CONST.fr, LLC_CONST.Ln, Q) - droop;
+    for (let s = 0; s < 4; s++) {
+      const acc = wTk * wTk * (vTgt - xTk) - 2 * SCEN.zetaTk * wTk * vTk;
+      vTk += acc * dt;
+      xTk += vTk * dt;
+      vout += wRc * (xTk - vout) * dt;
+    }
+    vout = Math.max(0, Math.min(80, vout));
+    uDelayed = uNext;
+    tArr.push(tMs); vArr.push(vout); uArr.push(uNext);
+  }
+
+  // Draw Time-Domain Dual Chart (Top: Vout, Bottom: u in [0,1])
+  const tCan = document.getElementById('llcTimeCanvas');
+  const { ctx, w, h } = setupHiDPI(tCan);
+  ctx.fillStyle = col.bg; ctx.fillRect(0, 0, w, h);
+  const padL = 48, padR = 16, padT = 18, padB = 24, gap = 16;
+  const pW = w - padL - padR;
+  const vH = Math.floor((h - padT - padB - gap) * 0.52);
+  const uH = (h - padT - padB - gap) - vH;
+  const vTop = padT, vBot = vTop + vH, uTop = vBot + gap, uBot = uTop + uH;
+  const xT = ms => padL + pW * (ms / 6);
+  const yV = v => vTop + vH * (51 - Math.max(43, Math.min(51, v))) / 8;
+  const yU = u => uTop + uH * (1.05 - Math.max(-0.05, Math.min(1.05, u))) / 1.1;
+
+  ctx.font = '11px monospace';
+  [44, 46, 48, 50].forEach(v => {
+    const yy = yV(v);
+    ctx.strokeStyle = v === 48 ? col.emerald : col.grid;
+    ctx.setLineDash(v === 48 ? [4, 3] : []);
+    ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(padL + pW, yy); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = col.text; ctx.textAlign = 'right';
+    ctx.fillText(v + 'V', padL - 5, yy + 4);
+  });
+  [0, 0.5, 1.0].forEach(u => {
+    const yy = yU(u);
+    ctx.strokeStyle = (u === 0 || u === 1) ? col.rose : col.grid;
+    ctx.setLineDash((u === 0 || u === 1) ? [3, 3] : []);
+    ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(padL + pW, yy); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = col.text; ctx.textAlign = 'right';
+    ctx.fillText(u.toFixed(1), padL - 5, yy + 4);
+  });
+  for (let ms = 0; ms <= 6; ms++) {
+    const xx = xT(ms);
+    ctx.strokeStyle = ms === 1 ? col.amber : col.grid;
+    ctx.beginPath(); ctx.moveTo(xx, vTop); ctx.lineTo(xx, vBot); ctx.moveTo(xx, uTop); ctx.lineTo(xx, uBot); ctx.stroke();
+    ctx.fillStyle = col.text; ctx.textAlign = 'center';
+    ctx.fillText(ms + 'ms', xx, uBot + 14);
+  }
+
+  // Plot Vout
+  ctx.strokeStyle = col.accent; ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  tArr.forEach((t, i) => { const xx = xT(t), yy = yV(vArr[i]); if (i === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy); });
+  ctx.stroke();
+
+  // Plot u
+  ctx.strokeStyle = col.teal; ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  tArr.forEach((t, i) => { const xx = xT(t), yy = yU(uArr[i]); if (i === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy); });
+  ctx.stroke();
+
+  ctx.strokeStyle = col.axis; ctx.lineWidth = 1;
+  ctx.strokeRect(padL, vTop, pW, vH); ctx.strokeRect(padL, uTop, pW, uH);
+  ctx.fillStyle = col.text; ctx.textAlign = 'left';
+  ctx.fillText('輸出電壓 Vout (目標 48V, t=1ms 瞬間抽載)', padL + 8, vTop + 13);
+  ctx.fillText('控制器輸出 u ∈ [0, 1] (對應 TBPRD 週期)', padL + 8, uTop + 13);
+
+  // Print Coeffs
+  const f7 = v => (v >= 0 ? ' ' : '') + v.toFixed(7) + 'f';
+  let txt = `// [方法 1：前輩的串流架構] Stage 1: HSF (2P2Z) → Stage 2: PI (1P1Z) @ fs = ${(fs/1e3).toFixed(0)} kHz\n`;
+  txt += `ctrl.b0 = ${f7(hsf.b[0])};  ctrl.b1 = ${f7(hsf.b[1])};  ctrl.b2 = ${f7(hsf.b[2])};\n`;
+  txt += `ctrl.a1 = ${f7(hsf.a[1])};  ctrl.a2 = ${f7(hsf.a[2])};  // HSF 直流增益 = ${dcHsf.toFixed(6)}\n`;
+  txt += `ctrl.kp         = ${f7(pi.Kp)};   // fz1 = ${fz1} Hz\n`;
+  txt += `ctrl.ki_ts_half = ${f7(pi.kiTsHalf)};   // Ki = ${pi.Ki.toFixed(2)}\n\n`;
+  txt += `// [方法 2：數學展開成等效單一 3P3Z] (y[n] = B0*e[n].. - A1*y[n-1]..)\n`;
+  txt += `B = [${B3.map(v => v.toFixed(6)).join(', ')}]\n`;
+  txt += `A = [${A3.map(v => v.toFixed(6)).join(', ')}]`;
+  document.getElementById('llcCoeffOut').textContent = txt;
+}
+
+['llcScenario', 'llcHsfType', 'llcFs', 'llcKp', 'llcFz1', 'llcHsfP1', 'llcHsfP2', 'llcHsfZ2']
+  .forEach(id => document.getElementById(id).addEventListener('input', updateLLCWorkbench));
+
+// Reverse Inspector
+function updateRevInspector() {
+  const fs = Math.max(1000, parseFloat(document.getElementById('revFs').value) || 100000);
+  const b = [
+    parseFloat(document.getElementById('revB0').value) || 0,
+    parseFloat(document.getElementById('revB1').value) || 0,
+    parseFloat(document.getElementById('revB2').value) || 0
+  ];
+  const sign = document.getElementById('revSign').value === 'plus' ? -1 : 1;
+  const a1 = sign * (parseFloat(document.getElementById('revA1').value) || 0);
+  const a2 = sign * (parseFloat(document.getElementById('revA2').value) || 0);
+  const a = [1.0, a1, a2];
+
+  const dc = (b[0] + b[1] + b[2]) / (1 + a1 + a2 || 1e-12);
+  const nyq = (b[0] - b[1] + b[2]) / (1 - a1 + a2 || 1e-12);
+  // Jury stability check for 1 + a1 z^-1 + a2 z^-2 = 0 -> z^2 + a1 z + a2 = 0
+  const stable = Math.abs(a2) < 1 && (1 + a1 + a2) > 0 && (1 - a1 + a2) > 0;
+
+  document.getElementById('revDc').textContent = `${dc.toFixed(4)} (${(20*Math.log10(Math.max(1e-6, Math.abs(dc)))).toFixed(1)}dB)`;
+  document.getElementById('revNyq').textContent = `${Math.abs(nyq).toFixed(4)} (${(20*Math.log10(Math.max(1e-6, Math.abs(nyq)))).toFixed(1)}dB)`;
+  const stabEl = document.getElementById('revStab');
+  stabEl.textContent = stable ? '穩定 (|z|<1 ✓)' : '不穩定 (|z|≥1 ✗)';
+  stabEl.className = stable ? 'status-ok' : 'status-bad';
+
+  const freqs = makeLogFreqs(20, fs * 0.495, 220);
+  const magDb = [], phRaw = [];
+  let minMag = Infinity, minF = 0;
+  freqs.forEach(f => {
+    const h = evalTFZ(b, a, f, fs);
+    const db = 20 * Math.log10(Math.max(1e-7, cAbs(h)));
+    if (db < minMag) { minMag = db; minF = f; }
+    magDb.push(db);
+    phRaw.push(cArgDeg(h));
+  });
+  const phDeg = unwrapDegArray(phRaw, 0);
+
+  let guess = '一般 2P2Z 濾波器';
+  if (Math.abs(nyq) < 0.05 * Math.abs(dc)) guess = '低通濾波器 (LPF / High Stop)';
+  else if (minMag < -10 && minF < fs * 0.45 && Math.abs(nyq) > 0.2) guess = `陷波器 (Notch @ ${fmtFreq(minF)})`;
+  else if (Math.max(...phDeg) > 10) guess = 'Lead-Lag / Type III 後半段';
+  document.getElementById('revGuess').textContent = guess;
+
+  const col = getThemeColors();
+  drawBodePlot(document.getElementById('revCanvas'), {
+    freqs, fMin: 20, fMax: fs * 0.495, magRange: [-50, 20], phRange: [-180, 90],
+    nyquistFreq: fs / 2,
+    curves: [{ label: '前輩 HSF 響應', color: col.teal, magDb, phDeg }],
+    readoutEl: document.getElementById('revReadout')
+  });
+}
+['revFs', 'revB0', 'revB1', 'revB2', 'revA1', 'revA2', 'revSign']
+  .forEach(id => document.getElementById(id).addEventListener('input', updateRevInspector));
+
+function redrawAllCharts() {
+  drawDomainChart();
+  updateMarginExplorer();
+  updatePZPlayground();
+  updateCompCompare();
+  updateCalcTool();
+  updateLLCWorkbench();
+  updateRevInspector();
+}
+
+window.addEventListener('resize', redrawAllCharts);
+redrawAllCharts();
+</script>
+</body>
+</html>

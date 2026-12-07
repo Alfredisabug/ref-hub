@@ -1,0 +1,2154 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>男性臉部保養完全指南｜減法保養，回歸清爽本質</title>
+
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+TC:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tailwind Custom Design Tokens -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF9F6',
+            surface: '#FFFFFF',
+            sage: {
+              DEFAULT: '#5E7E73',
+              dark: '#4A665C',
+              light: '#ECF2EF',
+            },
+            mist: {
+              DEFAULT: '#7A9E9F',
+              dark: '#618283',
+              light: '#EDF4F4',
+            },
+            charcoal: '#242926',
+            muted: '#68736D',
+            hairline: '#E2E8E4',
+          },
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          boxShadow: {
+            'soft': '0 10px 30px -12px rgba(36, 41, 38, 0.06)',
+            'card-hover': '0 16px 36px -14px rgba(94, 126, 115, 0.14)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* 基礎排版與微調 */
+    body {
+      background-color: #FAF9F6;
+      color: #242926;
+      font-feature-settings: "palt" 1;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 細膩的淡入動畫 */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.4s ease-out forwards;
+    }
+
+    /* 隱藏橫向捲軸但保留滑動功能（手機版分頁用） */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="font-sans text-charcoal bg-cream selection:bg-sage-light selection:text-sage-dark overflow-x-hidden">
+
+  <!-- ==================== 頂部固定式半透明導覽列 (Glassmorphism) ==================== -->
+  <header class="fixed top-0 inset-x-0 z-50 bg-cream/80 backdrop-blur-md border-b border-hairline/80 transition-all">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+      <!-- 品牌識別 -->
+      <a href="#top" class="flex items-center gap-2.5 group">
+        <span class="w-7 h-7 rounded-full bg-sage-light border border-sage/20 flex items-center justify-center text-sage transition-transform group-hover:scale-105">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m8.66-10h-1M4.34 12h-1m15.07 6.07-.7-.7M6.34 6.34l-.7-.7m12.72 0-.7.7M6.34 17.66l-.7.7M12 8a4 4 0 100 8 4 4 0 000-8z" />
+          </svg>
+        </span>
+        <div class="flex flex-col">
+          <span class="text-sm font-semibold tracking-[0.16em] text-charcoal">PURE.M</span>
+          <span class="text-[10px] tracking-[0.12em] text-muted -mt-0.5">MEN'S SKINCARE GUIDE</span>
+        </div>
+      </a>
+
+      <!-- 桌機版導覽連結 -->
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-muted">
+        <a href="#guide" class="hover:text-sage transition-colors tracking-wider">01 選品指南</a>
+        <a href="#ingredients" class="hover:text-sage transition-colors tracking-wider">02 成分百科</a>
+        <a href="#routine" class="hover:text-sage transition-colors tracking-wider">03 保養節奏</a>
+        <a href="#builder" class="hover:text-sage transition-colors tracking-wider text-sage font-semibold">04 推薦組合</a>
+        <a href="#recommendations" class="hover:text-sage transition-colors tracking-wider">05 日韓推薦</a>
+      </nav>
+
+      <!-- 手機版選單按鈕 -->
+      <button id="mobile-menu-btn" type="button" aria-label="開啟選單" class="md:hidden p-2 rounded-lg text-charcoal hover:bg-sage-light/60 transition-colors">
+        <svg id="menu-icon-open" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+        <svg id="menu-icon-close" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- 手機版展開選單 -->
+    <div id="mobile-menu" class="hidden md:hidden bg-surface/95 backdrop-blur-md border-b border-hairline px-6 py-4 space-y-3">
+      <a href="#guide" class="mobile-nav-link block py-2 text-sm font-medium text-charcoal hover:text-sage tracking-wider">01 選品指南</a>
+      <a href="#ingredients" class="mobile-nav-link block py-2 text-sm font-medium text-charcoal hover:text-sage tracking-wider">02 成分百科</a>
+      <a href="#routine" class="mobile-nav-link block py-2 text-sm font-medium text-charcoal hover:text-sage tracking-wider">03 保養節奏</a>
+      <a href="#builder" class="mobile-nav-link block py-2 text-sm font-semibold text-sage hover:text-sage-dark tracking-wider">04 客製推薦組合</a>
+      <a href="#recommendations" class="mobile-nav-link block py-2 text-sm font-medium text-charcoal hover:text-sage tracking-wider">05 日韓推薦</a>
+    </div>
+  </header>
+
+  <!-- ==================== HERO 區塊 ==================== -->
+  <section id="top" class="relative pt-28 pb-20 sm:pt-36 sm:pb-28 overflow-hidden">
+    <!-- 柔和幾何與光暈背景裝飾 -->
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
+      <div class="absolute -top-24 -right-20 w-96 h-96 rounded-full bg-sage-light/80 blur-3xl"></div>
+      <div class="absolute top-1/2 -left-24 w-80 h-80 rounded-full bg-mist-light/80 blur-3xl"></div>
+      <div class="hidden lg:block absolute top-32 right-24 w-64 h-64 rounded-full border border-sage/15"></div>
+      <div class="hidden lg:block absolute top-44 right-36 w-40 h-40 rounded-full border border-mist/15"></div>
+    </div>
+
+    <div class="relative max-w-6xl mx-auto px-5 sm:px-8">
+      <div class="max-w-3xl">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-hairline text-xs font-medium text-sage tracking-[0.14em] mb-6 shadow-sm">
+          <span class="w-1.5 h-1.5 rounded-full bg-sage"></span>
+          MEN'S SKINCARE EDITORIAL
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl lg:text-[3.25rem] font-semibold text-charcoal leading-[1.25] tracking-[0.06em] mb-6">
+          減法保養，<br class="sm:hidden" />回歸清爽本質
+        </h1>
+
+        <p class="text-base sm:text-lg text-muted leading-relaxed tracking-wide max-w-2xl mb-10 font-light">
+          好的男性保養不該黏膩厚重，更不需要繁瑣的瓶瓶罐罐。從認識自己的膚質與成分邏輯開始，建立一套清爽無負擔、每天都願意持續的極簡保養節奏。
+        </p>
+
+        <!-- 快速跳轉按鈕 -->
+        <div class="flex flex-wrap items-center gap-3.5">
+          <a href="#builder" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-sage text-white text-sm font-medium tracking-wider hover:bg-sage-dark transition-all shadow-soft">
+            客製早晚保養組合
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+            </svg>
+          </a>
+          <a href="#recommendations" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-surface text-charcoal border border-hairline text-sm font-medium tracking-wider hover:border-sage/50 hover:text-sage transition-all">
+            瀏覽日韓口碑清單
+          </a>
+        </div>
+      </div>
+
+      <!-- 底部極簡數據/特色提示列 -->
+      <div class="mt-16 pt-8 border-t border-hairline/80 grid grid-cols-2 sm:grid-cols-5 gap-6">
+        <div>
+          <p class="text-xs text-muted tracking-[0.12em] uppercase mb-1">Step 01</p>
+          <p class="text-sm font-medium text-charcoal">4 大膚質精準選品</p>
+        </div>
+        <div>
+          <p class="text-xs text-muted tracking-[0.12em] uppercase mb-1">Step 02</p>
+          <p class="text-sm font-medium text-charcoal">9 大熱門機能成分</p>
+        </div>
+        <div>
+          <p class="text-xs text-muted tracking-[0.12em] uppercase mb-1">Step 03</p>
+          <p class="text-sm font-medium text-charcoal">早晚與每週極簡節奏</p>
+        </div>
+        <div>
+          <p class="text-xs text-muted tracking-[0.12em] uppercase mb-1">Step 04</p>
+          <p class="text-sm font-medium text-charcoal">互動推薦購買組合</p>
+        </div>
+        <div>
+          <p class="text-xs text-muted tracking-[0.12em] uppercase mb-1">Step 05</p>
+          <p class="text-sm font-medium text-charcoal">12 款日韓實測標註</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 區塊 1：選品指南 ==================== -->
+  <section id="guide" class="py-20 sm:py-28 border-t border-hairline/70">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8">
+      <!-- 區塊標題 -->
+      <div class="max-w-2xl mb-14">
+        <span class="text-xs font-semibold text-sage tracking-[0.2em] uppercase">01 / Selection Guide</span>
+        <h2 class="text-2xl sm:text-3xl font-semibold text-charcoal tracking-[0.06em] mt-2 mb-4">
+          男性臉部保養選品指南
+        </h2>
+        <p class="text-muted text-sm sm:text-base leading-relaxed">
+          男性皮脂分泌通常較為旺盛，加上頻繁刮鬍容易造成角質受損。挑選保養品時，掌握以下三個核心原則，就能避開九成以上的踩雷機率。
+        </p>
+      </div>
+
+      <!-- 三張核心原則卡片 -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
+        <div class="bg-surface rounded-2xl p-7 border border-hairline shadow-soft hover:shadow-card-hover transition-all">
+          <div class="w-11 h-11 rounded-xl bg-sage-light text-sage flex items-center justify-center mb-5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
+            </svg>
+          </div>
+          <h3 class="text-base font-semibold text-charcoal tracking-wider mb-2.5">先看膚質，不盲從廣告</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            洗完臉不擦任何東西靜待 30 分鐘：全臉出油是油性、僅 T 字油是混合、緊繃起屑是乾性、易泛紅刺痛則是敏弱肌。對症下藥比買貴更重要。
+          </p>
+        </div>
+
+        <div class="bg-surface rounded-2xl p-7 border border-hairline shadow-soft hover:shadow-card-hover transition-all">
+          <div class="w-11 h-11 rounded-xl bg-mist-light text-mist flex items-center justify-center mb-5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3.25C12 3.25 6.5 9.5 6.5 13.75a5.5 5.5 0 0011 0C17.5 9.5 12 3.25 12 3.25z" />
+            </svg>
+          </div>
+          <h3 class="text-base font-semibold text-charcoal tracking-wider mb-2.5">質地決定續航力</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            「清爽才擦得住」是男性保養的鐵律。台灣氣候濕熱，優先挑選吸收快、不黏枕頭、不泛油光的水凝露、精華水或輕乳液，才能養成天天擦的習慣。
+          </p>
+        </div>
+
+        <div class="bg-surface rounded-2xl p-7 border border-hairline shadow-soft hover:shadow-card-hover transition-all">
+          <div class="w-11 h-11 rounded-xl bg-sage-light text-sage flex items-center justify-center mb-5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h3 class="text-base font-semibold text-charcoal tracking-wider mb-2.5">成分單純無負擔</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            避開過濃古龍水香精、刺激性涼感劑或厚重封閉油脂。成分表越精簡透明，越能降低致痘與刮鬍後刺痛的風險。
+          </p>
+        </div>
+      </div>
+
+      <!-- 互動式膚質選擇器 -->
+      <div class="bg-surface rounded-3xl border border-hairline shadow-soft p-6 sm:p-10">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-hairline">
+          <div>
+            <span class="inline-block text-xs font-medium text-mist bg-mist-light px-3 py-1 rounded-full tracking-wider mb-3">
+              INTERACTIVE FINDER
+            </span>
+            <h3 class="text-xl sm:text-2xl font-semibold text-charcoal tracking-wider">
+              互動式膚質選擇器
+            </h3>
+            <p class="text-sm text-muted mt-1.5">點擊最符合您目前狀態的膚質，即時查看專屬挑選指南與入門配方。</p>
+          </div>
+
+          <!-- 膚質按鈕群組 -->
+          <div id="skin-type-tabs" class="flex flex-wrap gap-2.5" role="tablist" aria-label="膚質選擇">
+            <!-- 由 JS 動態渲染 -->
+          </div>
+        </div>
+
+        <!-- 動態顯示內容區 -->
+        <div id="skin-type-panel" class="pt-8 animate-fade-up">
+          <!-- 由 JS 動態渲染 -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 區塊 2：成分與組成百科 ==================== -->
+  <section id="ingredients" class="py-20 sm:py-28 bg-surface/60 border-t border-hairline/70">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8">
+      <!-- 區塊標題 -->
+      <div class="max-w-2xl mb-14">
+        <span class="text-xs font-semibold text-sage tracking-[0.2em] uppercase">02 / Ingredients & Formula</span>
+        <h2 class="text-2xl sm:text-3xl font-semibold text-charcoal tracking-[0.06em] mt-2 mb-4">
+          保養品組成與常見成分百科
+        </h2>
+        <p class="text-muted text-sm sm:text-base leading-relaxed">
+          看懂瓶身背後的邏輯，就不會被行銷話術牽著走。先了解一瓶保養品的基本架構，再認識 9 大最實用且經科學驗證的機能成分。
+        </p>
+      </div>
+
+      <!-- 上半部：一瓶保養品的基本組成 -->
+      <div class="bg-surface rounded-3xl border border-hairline p-6 sm:p-9 mb-16 shadow-soft">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-7">
+          <div>
+            <h3 class="text-lg font-semibold text-charcoal tracking-wider">一瓶保養品的 5 大基本組成</h3>
+            <p class="text-xs sm:text-sm text-muted mt-1">成分表通常由含量高到低排列，這五類角色各司其職：</p>
+          </div>
+          <span class="text-xs text-sage bg-sage-light px-3 py-1 rounded-full self-start sm:self-auto font-medium">
+            由多到少排列邏輯
+          </span>
+        </div>
+
+        <!-- 視覺化比例條 -->
+        <div class="w-full h-3 rounded-full overflow-hidden flex mb-8 bg-cream border border-hairline">
+          <div class="h-full bg-mist/60" style="width: 48%" title="基底水與溶劑"></div>
+          <div class="h-full bg-sage/75" style="width: 20%" title="保濕抓水劑"></div>
+          <div class="h-full bg-sage/40" style="width: 15%" title="鎖水油脂與乳化劑"></div>
+          <div class="h-full bg-mist" style="width: 12%" title="機能活性成分"></div>
+          <div class="h-full bg-charcoal/30" style="width: 5%" title="溫和穩定/防腐系統"></div>
+        </div>
+
+        <!-- 5 大組成卡片 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div class="p-4 rounded-2xl bg-cream border border-hairline/80">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-mist/60"></span>
+              <span class="text-xs font-semibold text-muted tracking-wider">約 50~80%</span>
+            </div>
+            <h4 class="text-sm font-semibold text-charcoal mb-1.5">基底水與溶劑</h4>
+            <p class="text-xs text-muted leading-relaxed">純水、丁二醇等，負責溶解各類成分並決定基礎的清爽度。</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-cream border border-hairline/80">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-sage/75"></span>
+              <span class="text-xs font-semibold text-muted tracking-wider">約 5~20%</span>
+            </div>
+            <h4 class="text-sm font-semibold text-charcoal mb-1.5">保濕抓水劑</h4>
+            <p class="text-xs text-muted leading-relaxed">甘油、玻尿酸、B5 等，為角質層抓取並留住水分，舒緩乾燥。</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-cream border border-hairline/80">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-sage/40"></span>
+              <span class="text-xs font-semibold text-muted tracking-wider">約 3~15%</span>
+            </div>
+            <h4 class="text-sm font-semibold text-charcoal mb-1.5">鎖水油脂與乳化劑</h4>
+            <p class="text-xs text-muted leading-relaxed">角鯊烷、植萃油與乳化劑，讓水油融合並在表層形成透氣鎖水膜。</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-cream border border-hairline/80">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-mist"></span>
+              <span class="text-xs font-semibold text-muted tracking-wider">約 0.1~10%</span>
+            </div>
+            <h4 class="text-sm font-semibold text-charcoal mb-1.5">機能活性成分</h4>
+            <p class="text-xs text-muted leading-relaxed">A醇、菸鹼醯胺、水楊酸等，決定產品控油、抗老或提亮的核心功效。</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-cream border border-hairline/80">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-charcoal/30"></span>
+              <span class="text-xs font-semibold text-muted tracking-wider">約 0.5~2%</span>
+            </div>
+            <h4 class="text-sm font-semibold text-charcoal mb-1.5">溫和穩定／防腐系統</h4>
+            <p class="text-xs text-muted leading-relaxed">維持 pH 值與品質安定、防止細菌滋生，合法溫和防腐劑是必要守護。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 下半部：互動篩選式常見機能成分 -->
+      <div>
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+          <div>
+            <h3 class="text-xl font-semibold text-charcoal tracking-wider">9 大常見機能成分速查</h3>
+            <p class="text-sm text-muted mt-1">依您的保養目標篩選對應成分：</p>
+          </div>
+
+          <!-- 篩選膠囊按鈕 -->
+          <div id="ingredient-filters" class="flex flex-wrap gap-2">
+            <!-- 由 JS 動態渲染 -->
+          </div>
+        </div>
+
+        <!-- 成分卡片網格 -->
+        <div id="ingredient-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- 由 JS 動態渲染 -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 區塊 3：早晚與每週保養節奏 ==================== -->
+  <section id="routine" class="py-20 sm:py-28 border-t border-hairline/70">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8">
+      <!-- 區塊標題 -->
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+        <div class="max-w-2xl">
+          <span class="text-xs font-semibold text-sage tracking-[0.2em] uppercase">03 / Daily & Weekly Routine</span>
+          <h2 class="text-2xl sm:text-3xl font-semibold text-charcoal tracking-[0.06em] mt-2 mb-4">
+            早晚與每週保養節奏
+          </h2>
+          <p class="text-muted text-sm sm:text-base leading-relaxed">
+            保養順序只要記住一個口訣：<strong class="font-medium text-charcoal">「由水到油、由稀到稠」</strong>。先讓分子小的水分滲透，再用乳液或防曬收尾，每天只需 2 至 3 分鐘。
+          </p>
+        </div>
+
+        <!-- 互動分頁切換 (AM / PM / Weekly) -->
+        <div id="routine-tabs" class="inline-flex p-1.5 rounded-2xl bg-surface border border-hairline shadow-sm self-start lg:self-auto">
+          <!-- 由 JS 動態渲染 -->
+        </div>
+      </div>
+
+      <!-- 時間軸步驟卡片區 -->
+      <div id="routine-content" class="animate-fade-up">
+        <!-- 由 JS 動態渲染 -->
+      </div>
+
+      <!-- 新手避雷小叮嚀 -->
+      <div class="mt-12 bg-sage-light/60 border border-sage/20 rounded-2xl p-6 sm:p-8">
+        <div class="flex items-start gap-4">
+          <div class="w-10 h-10 rounded-xl bg-surface text-sage flex items-center justify-center shrink-0 border border-sage/15 mt-0.5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div class="flex-1">
+            <h4 class="text-base font-semibold text-charcoal tracking-wider mb-3">新手避雷小叮嚀</h4>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-muted leading-relaxed">
+              <div class="bg-surface/80 rounded-xl p-4 border border-hairline/70">
+                <span class="font-semibold text-charcoal block mb-1">1. 猛藥不疊擦</span>
+                高濃度酸類（水楊酸、果酸）與 A 醇請勿在同一晚疊擦，建議「做一休一」交替使用，避免過度刺激脫皮。
+              </div>
+              <div class="bg-surface/80 rounded-xl p-4 border border-hairline/70">
+                <span class="font-semibold text-charcoal block mb-1">2. 洗臉水溫勿過熱</span>
+                洗澡時順便用熱水沖臉容易洗掉天然皮脂、造成外油內乾；請以微涼或接近體溫的溫水輕柔洗淨。
+              </div>
+              <div class="bg-surface/80 rounded-xl p-4 border border-hairline/70">
+                <span class="font-semibold text-charcoal block mb-1">3. 刮鬍後先舒緩</span>
+                刮鬍刀片會帶走表層角質，刮完鬍子請避開高酒精收斂水，改擦積雪草或 B5 舒緩保濕最穩妥。
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 區塊 4：客製化保養推薦組合 (Routine Builder) ==================== -->
+  <section id="builder" class="py-20 sm:py-28 bg-sage-light/35 border-t border-hairline/70">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8">
+      <!-- 區塊標題 -->
+      <div class="max-w-2xl mb-12">
+        <span class="text-xs font-semibold text-sage tracking-[0.2em] uppercase">04 / Routine Builder</span>
+        <h2 class="text-2xl sm:text-3xl font-semibold text-charcoal tracking-[0.06em] mt-2 mb-4">
+          客製化早晚保養推薦組合
+        </h2>
+        <p class="text-muted text-sm sm:text-base leading-relaxed">
+          勾選您最在意的保養目標（可複選）與目前膚質，系統將為您即時配對一套清爽無負擔的「早上 (AM)」與「晚上 (PM)」完整購買清單與使用順序。
+        </p>
+      </div>
+
+      <!-- 互動條件設定面板 -->
+      <div class="bg-surface rounded-3xl border border-hairline shadow-soft p-6 sm:p-9 mb-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-8 border-b border-hairline">
+          <!-- 左側：保養目標 (複選) -->
+          <div class="lg:col-span-7">
+            <div class="flex items-center justify-between mb-3.5">
+              <label class="text-sm font-semibold text-charcoal tracking-wider flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full bg-sage text-white text-xs flex items-center justify-center">1</span>
+                選擇保養目標（可複選，最多 3 項）
+              </label>
+              <span id="builder-goal-hint" class="text-xs text-muted">已選 1 項</span>
+            </div>
+            <div id="builder-goal-options" class="flex flex-wrap gap-2.5">
+              <!-- 由 JS 動態渲染 -->
+            </div>
+          </div>
+
+          <!-- 右側：搭配膚質 (單選) -->
+          <div class="lg:col-span-5 lg:border-l lg:border-hairline lg:pl-8">
+            <label class="text-sm font-semibold text-charcoal tracking-wider flex items-center gap-2 mb-3.5">
+              <span class="w-5 h-5 rounded-full bg-mist text-white text-xs flex items-center justify-center">2</span>
+              搭配目前膚質（單選）
+            </label>
+            <div id="builder-skin-options" class="grid grid-cols-2 gap-2.5">
+              <!-- 由 JS 動態渲染 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 新增：手邊已有保養品（優先納入排程） -->
+        <div class="py-6 border-b border-hairline">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+            <label class="text-sm font-semibold text-charcoal tracking-wider flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-charcoal text-white text-xs flex items-center justify-center">3</span>
+              我手邊已有的保養品（勾選後優先排入早晚課表，不重複購買）
+            </label>
+            <span class="text-xs text-sage font-medium">已自動套用成分相容與早晚分流規則</span>
+          </div>
+          <div id="builder-owned-options" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <!-- 由 JS 動態渲染 -->
+          </div>
+        </div>
+
+        <!-- 底部：加分偏好開關與操作按鈕 -->
+        <div class="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <label for="builder-tw-toggle" class="flex items-center gap-3 cursor-pointer select-none">
+            <div class="relative">
+              <input id="builder-tw-toggle" type="checkbox" class="sr-only peer" checked />
+              <div class="w-11 h-6 bg-hairline rounded-full peer peer-checked:bg-sage transition-colors"></div>
+              <div class="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow-sm transition-transform peer-checked:translate-x-5"></div>
+            </div>
+            <div>
+              <span class="text-sm font-medium text-charcoal block">偏愛日韓高評價／台灣氣候清爽好買款</span>
+              <span class="text-xs text-muted">優先配對台灣藥妝／網購易入手且不悶黏的口碑單品</span>
+            </div>
+          </label>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button
+              id="builder-reset-btn"
+              type="button"
+              class="px-4 py-2.5 rounded-full border border-hairline bg-cream text-xs sm:text-sm font-medium text-muted hover:text-charcoal hover:border-charcoal/30 transition-all"
+            >
+              重設選項
+            </button>
+            <button
+              id="builder-copy-btn"
+              type="button"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-sage text-white text-xs sm:text-sm font-medium tracking-wider hover:bg-sage-dark transition-all shadow-sm"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+              </svg>
+              一鍵複製購物清單
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 動態生成的早晚購買建議結果區 -->
+      <div id="builder-result" class="animate-fade-up">
+        <!-- 由 JS 動態渲染 -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 區塊 5：日韓精選推薦 ==================== -->
+  <section id="recommendations" class="py-20 sm:py-28 bg-surface/60 border-t border-hairline/70">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8">
+      <!-- 區塊標題與篩選工具列 -->
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+        <div class="max-w-2xl">
+          <span class="text-xs font-semibold text-sage tracking-[0.2em] uppercase">05 / Curated Selection</span>
+          <h2 class="text-2xl sm:text-3xl font-semibold text-charcoal tracking-[0.06em] mt-2 mb-4">
+            日韓精選推薦清單
+          </h2>
+          <p class="text-muted text-sm sm:text-base leading-relaxed">
+            嚴選韓國與日本各 6 款人氣男性／中性無負擔保養品，並綜合 PTT、Dcard 台灣網友實測口碑，標註最適合台灣濕熱氣候的安心之選。
+          </p>
+        </div>
+
+        <!-- 頂部篩選工具列：開關 Toggle + 標籤說明 -->
+        <div class="bg-surface rounded-2xl border border-hairline p-4 shadow-sm flex flex-col sm:flex-row sm:items-center gap-4">
+          <label for="tw-filter-toggle" class="flex items-center gap-3 cursor-pointer select-none">
+            <div class="relative">
+              <input id="tw-filter-toggle" type="checkbox" class="sr-only peer" />
+              <div class="w-11 h-6 bg-hairline rounded-full peer peer-checked:bg-sage transition-colors"></div>
+              <div class="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow-sm transition-transform peer-checked:translate-x-5"></div>
+            </div>
+            <span class="text-sm font-medium text-charcoal">僅顯示台灣氣候適用／網友好評</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 標籤圖例說明 -->
+      <div class="flex flex-wrap items-center gap-3 mb-10 text-xs text-muted">
+        <span class="tracking-wider">標註說明：</span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sage-light text-sage font-medium">
+          <span class="w-1.5 h-1.5 rounded-full bg-sage"></span>
+          台灣氣候適用（清爽不悶黏）
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-mist-light text-mist font-medium">
+          <span class="w-1.5 h-1.5 rounded-full bg-mist"></span>
+          台灣網友好評（PTT / Dcard 熱議）
+        </span>
+      </div>
+
+      <!-- 韓國區 Korea Selection -->
+      <div class="mb-16">
+        <div class="flex items-center justify-between pb-4 mb-7 border-b border-hairline">
+          <div class="flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded-md bg-sage-light text-sage text-xs font-semibold tracking-widest">KR</span>
+            <h3 class="text-xl font-semibold text-charcoal tracking-wider">韓國區 Korea Selection</h3>
+          </div>
+          <span id="kr-count" class="text-xs text-muted tracking-wider">共 6 款</span>
+        </div>
+        <div id="korea-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- 由 JS 動態渲染 -->
+        </div>
+      </div>
+
+      <!-- 日本區 Japan Selection -->
+      <div>
+        <div class="flex items-center justify-between pb-4 mb-7 border-b border-hairline">
+          <div class="flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded-md bg-mist-light text-mist text-xs font-semibold tracking-widest">JP</span>
+            <h3 class="text-xl font-semibold text-charcoal tracking-wider">日本區 Japan Selection</h3>
+          </div>
+          <span id="jp-count" class="text-xs text-muted tracking-wider">共 6 款</span>
+        </div>
+        <div id="japan-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- 由 JS 動態渲染 -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 頁尾 Footer ==================== -->
+  <footer class="bg-cream border-t border-hairline py-12">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted">
+      <div class="flex items-center gap-2.5">
+        <span class="font-semibold tracking-[0.16em] text-charcoal">PURE.M</span>
+        <span>｜</span>
+        <span>男性臉部保養完全指南</span>
+      </div>
+      <p class="text-center sm:text-right leading-relaxed">
+        本指南僅供日常保養觀念參考，若有嚴重痘痘或皮膚發炎問題，建議優先諮詢皮膚科醫師。
+      </p>
+    </div>
+  </footer>
+
+  <!-- 輕量浮動提示框 (替代 alert) -->
+  <div
+    id="toast-message"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300 bg-charcoal text-white text-xs sm:text-sm font-medium px-5 py-3 rounded-full shadow-lg flex items-center gap-2.5"
+  >
+    <span class="w-2 h-2 rounded-full bg-sage-light"></span>
+    <span id="toast-text">已複製購物清單到剪貼簿</span>
+  </div>
+
+  <!-- ==================== 互動邏輯 (Vanilla JS) ==================== -->
+  <script>
+    // =========================================================================
+    // 1. 膚質選擇器資料與渲染
+    // =========================================================================
+    const skinTypes = [
+      {
+        id: 'oily',
+        label: '油性肌',
+        en: 'OILY SKIN',
+        traits: '全臉容易泛油光、毛孔較為明顯，特別是額頭、鼻翼與下巴容易長黑頭粉刺與痘痘。',
+        textures: ['無油水凝露', '清爽化妝水', '控油慕斯潔顏'],
+        avoid: ['厚重乳霜', '高濃度礦物油', '過度強效去油皂鹼（易造成代償性出油）'],
+        starterFormula: '胺基酸潔顏慕斯 ＋ 含水楊酸/菸鹼醯胺精華 ＋ 100%無油保濕凝露 ＋ 水感防曬'
+      },
+      {
+        id: 'combination',
+        label: '混合肌',
+        en: 'COMBINATION SKIN',
+        traits: '台灣男性最常見膚質！T字部位（額頭、鼻子）容易出油，但兩頰與嘴角偏乾或刮鬍後容易緊繃。',
+        textures: ['輕盈水乳液', '微分子保濕精華', '溫和潔顏乳'],
+        avoid: ['全臉擦高滋潤霜', '高酒精收斂水（會讓兩頰更乾）'],
+        starterFormula: '溫和潔顏乳 ＋ 玻尿酸/B5補水精華 ＋ 輕透修護乳液（T字薄擦、兩頰加強）'
+      },
+      {
+        id: 'dry',
+        label: '乾性肌',
+        en: 'DRY SKIN',
+        traits: '洗完臉容易感到緊繃、缺乏光澤，換季或吹冷氣時鼻翼與嘴角容易脫皮起屑，細紋較明顯。',
+        textures: ['潤澤保濕乳液', '空氣感修護霜', '無泡保濕潔膚露'],
+        avoid: ['強力控油洗面乳', '高濃度水楊酸', '洗臉水溫過高'],
+        starterFormula: '保濕潔膚露 ＋ 玻尿酸/神經醯胺精華 ＋ 醫療級凡士林或神經醯胺修護霜'
+      },
+      {
+        id: 'sensitive',
+        label: '敏弱肌',
+        en: 'SENSITIVE SKIN',
+        traits: '角質屏障較薄，刮鬍後、日曬或換季時容易泛紅、發癢或刺痛，擦錯保養品容易起小疹子。',
+        textures: ['無香精修護乳', '單一成分積雪草安瓶', '物理性防曬乳'],
+        avoid: ['人工香精與色素', '高濃度酒精', '磨砂膏去角質顆粒'],
+        starterFormula: '無香精胺基酸潔顏 ＋ 積雪草/B5舒緩精華 ＋ IHADA高精製凡士林修護霜'
+      }
+    ];
+
+    let activeSkinId = 'combination';
+
+    function renderSkinTabs() {
+      const container = document.getElementById('skin-type-tabs');
+      container.innerHTML = skinTypes.map(skin => {
+        const isActive = skin.id === activeSkinId;
+        return `
+          <button
+            type="button"
+            role="tab"
+            aria-selected="${isActive}"
+            onclick="selectSkinType('${skin.id}')"
+            class="px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium tracking-wider transition-all ${
+              isActive
+                ? 'bg-sage text-white shadow-sm'
+                : 'bg-cream text-muted border border-hairline hover:border-sage/40 hover:text-charcoal'
+            }"
+          >
+            ${skin.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderSkinPanel() {
+      const skin = skinTypes.find(s => s.id === activeSkinId) || skinTypes[1];
+      const panel = document.getElementById('skin-type-panel');
+      panel.classList.remove('animate-fade-up');
+      void panel.offsetWidth;
+      panel.classList.add('animate-fade-up');
+
+      panel.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 bg-cream rounded-2xl p-6 border border-hairline/80">
+            <span class="text-[11px] font-semibold text-sage tracking-[0.18em] uppercase">${skin.en}</span>
+            <h4 class="text-xl font-semibold text-charcoal mt-1 mb-3">${skin.label}特徵解析</h4>
+            <p class="text-sm text-muted leading-relaxed mb-5">${skin.traits}</p>
+            <div class="pt-4 border-t border-hairline">
+              <span class="text-xs font-semibold text-charcoal block mb-2">推薦入門極簡配方</span>
+              <p class="text-xs text-sage font-medium bg-sage-light/80 px-3.5 py-2.5 rounded-xl leading-relaxed">
+                ${skin.starterFormula}
+              </p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div class="bg-cream/60 rounded-2xl p-6 border border-hairline/80">
+              <div class="flex items-center gap-2 text-sage font-semibold text-sm mb-3">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                優先挑選質地關鍵字
+              </div>
+              <ul class="space-y-2.5">
+                ${skin.textures.map(t => `
+                  <li class="flex items-center gap-2 text-sm text-charcoal">
+                    <span class="w-1.5 h-1.5 rounded-full bg-sage"></span>
+                    ${t}
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+
+            <div class="bg-cream/60 rounded-2xl p-6 border border-hairline/80">
+              <div class="flex items-center gap-2 text-mist-dark font-semibold text-sm mb-3">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+                建議避開的地雷成分/習慣
+              </div>
+              <ul class="space-y-2.5">
+                ${skin.avoid.map(a => `
+                  <li class="flex items-center gap-2 text-sm text-muted">
+                    <span class="w-1.5 h-1.5 rounded-full bg-mist"></span>
+                    ${a}
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectSkinType(id) {
+      activeSkinId = id;
+      renderSkinTabs();
+      renderSkinPanel();
+    }
+
+    // =========================================================================
+    // 2. 常見機能成分資料與篩選
+    // =========================================================================
+    const ingredientsData = [
+      {
+        name: '玻尿酸 (Hyaluronic Acid)',
+        category: 'hydration',
+        categoryLabel: '深層保濕',
+        functionDesc: '最強大的基礎抓水分子，能吸收數百倍水分並注入角質層，質地清爽零油脂。',
+        bestFor: '所有膚質（尤其外油內乾、怕黏膩的男性）',
+        note: '建議選擇「多重分子玻尿酸」，兼顧表層鎖水與深層滲透。'
+      },
+      {
+        name: '維他命原 B5 (Panthenol)',
+        category: 'soothing',
+        categoryLabel: '舒緩修護',
+        functionDesc: '同時具備優秀保濕力與傷口屏障修護能力，能快速緩解乾燥脫皮與刮鬍後紅腫。',
+        bestFor: '敏弱肌、乾性肌、刮鬍後易泛紅族群',
+        note: '與積雪草或神經醯胺搭配，穩膚效果更全面。'
+      },
+      {
+        name: '神經醯胺 (Ceramide)',
+        category: 'soothing',
+        categoryLabel: '舒緩修護',
+        functionDesc: '人體角質層原本就有的脂質水泥，能填補受損屏障縫隙、鎖住水分不流失。',
+        bestFor: '乾性肌、敏弱肌、使用酸類或A醇後的修護',
+        note: '能讓皮膚維持健康耐受度，減少換季起屑。'
+      },
+      {
+        name: '菸鹼醯胺 (Niacinamide / B3)',
+        category: 'oil',
+        categoryLabel: '控油調理',
+        functionDesc: '全能型水溶性維生素，能調節皮脂分泌、細緻毛孔視覺感，同時改善暗沉與痘印。',
+        bestFor: '油性肌、混合肌、膚色不均與毛孔粗大者',
+        note: '日常保養選擇 2%～5% 濃度最溫和有效，不易刺激。'
+      },
+      {
+        name: '水楊酸 (Salicylic Acid / BHA)',
+        category: 'oil',
+        categoryLabel: '控油調理',
+        functionDesc: '親脂性酸類，能深入毛孔溶解多餘油脂與老廢角質，預防黑頭粉刺與紅腫痘痘。',
+        bestFor: '油性肌、鼻頭黑頭多、易長粉刺痘痘者',
+        note: '建議夜間使用，初期一週 2～3 次即可，白天需注意防曬。'
+      },
+      {
+        name: '積雪草萃取 (Centella / Cica)',
+        category: 'soothing',
+        categoryLabel: '舒緩修護',
+        functionDesc: '韓國保養界最受歡迎的植萃舒緩成分，能鎮靜發炎泛紅、安撫躁動肌膚。',
+        bestFor: '油痘泛紅肌、敏弱肌、曬後與刮鬍後鎮靜',
+        note: '質地通常如水般清透，非常適合台灣濕熱氣候。'
+      },
+      {
+        name: '維他命 C 及其衍生物',
+        category: 'brightening',
+        categoryLabel: '提亮抗氧',
+        functionDesc: '經典抗氧化與美白成分，能抑制黑色素生成、淡化痘印並提升肌膚明亮度。',
+        bestFor: '熬夜蠟黃、想淡化深色痘印、戶外通勤族',
+        note: '早上搭配防曬使用（早C防護），能大幅提升紫外線防禦力。'
+      },
+      {
+        name: 'A 醇 (Retinol / 視黃醇)',
+        category: 'antiaging',
+        categoryLabel: '抗老緊緻',
+        functionDesc: '皮膚科公認最有效的抗老黃金成分，能加速角質更新、促進膠原蛋白生成與細緻毛孔。',
+        bestFor: '25+ 歲抗初老、毛孔粗大、想改善粗糙膚質者',
+        note: '僅限夜間使用！新手需從低濃度開始並加強保濕鎖水。'
+      },
+      {
+        name: '角鯊烷 (Squalane)',
+        category: 'hydration',
+        categoryLabel: '深層保濕',
+        functionDesc: '高度親膚的輕質植物性油脂，模擬人體天然皮脂膜，鎖水潤澤卻不致粉刺。',
+        bestFor: '乾性肌、混合肌兩頰乾燥處、冷氣房上班族',
+        note: '比傳統厚重油脂清爽許多，一兩滴即可全臉鎖水。'
+      }
+    ];
+
+    const ingredientCategories = [
+      { id: 'all', label: '全部成分 (9)' },
+      { id: 'hydration', label: '深層保濕' },
+      { id: 'oil', label: '控油調理' },
+      { id: 'soothing', label: '舒緩修護' },
+      { id: 'brightening', label: '提亮抗氧' },
+      { id: 'antiaging', label: '抗老緊緻' }
+    ];
+
+    let activeIngredientCat = 'all';
+
+    function renderIngredientFilters() {
+      const container = document.getElementById('ingredient-filters');
+      container.innerHTML = ingredientCategories.map(cat => {
+        const isActive = cat.id === activeIngredientCat;
+        return `
+          <button
+            type="button"
+            onclick="filterIngredients('${cat.id}')"
+            class="px-3.5 py-1.5 rounded-full text-xs font-medium tracking-wider transition-all ${
+              isActive
+                ? 'bg-charcoal text-white shadow-sm'
+                : 'bg-surface text-muted border border-hairline hover:border-charcoal/40 hover:text-charcoal'
+            }"
+          >
+            ${cat.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderIngredients() {
+      const filtered = activeIngredientCat === 'all'
+        ? ingredientsData
+        : ingredientsData.filter(item => item.category === activeIngredientCat);
+
+      const grid = document.getElementById('ingredient-grid');
+      grid.innerHTML = filtered.map(item => `
+        <div class="bg-surface rounded-2xl p-6 border border-hairline shadow-soft hover:shadow-card-hover transition-all flex flex-col justify-between animate-fade-up">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-full bg-sage-light text-sage text-[11px] font-semibold tracking-wider">
+                ${item.categoryLabel}
+              </span>
+            </div>
+            <h4 class="text-base font-semibold text-charcoal mb-2.5">${item.name}</h4>
+            <p class="text-sm text-muted leading-relaxed mb-4">${item.functionDesc}</p>
+          </div>
+          <div class="pt-3.5 border-t border-hairline/70 space-y-1.5 text-xs">
+            <p><span class="text-muted">適合對象：</span><span class="text-charcoal font-medium">${item.bestFor}</span></p>
+            <p><span class="text-muted">使用筆記：</span><span class="text-sage">${item.note}</span></p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterIngredients(catId) {
+      activeIngredientCat = catId;
+      renderIngredientFilters();
+      renderIngredients();
+    }
+
+    // =========================================================================
+    // 3. 早晚與每週保養節奏
+    // =========================================================================
+    const routineTabsData = [
+      {
+        id: 'am',
+        label: '早上保養 (AM)',
+        subtitle: '重點在於「溫和喚醒 ＋ 補水控油 ＋ 紫外線防護」，全程約 2 分鐘。',
+        steps: [
+          {
+            step: 'STEP 01',
+            title: '溫和潔顏（清水或溫和慕斯）',
+            time: '30 秒',
+            detail: '洗去夜間分泌的多餘皮脂與汗水。若為乾性或敏弱肌，早上甚至只需用微涼清水洗臉即可，保留天然皮脂膜。'
+          },
+          {
+            step: 'STEP 02',
+            title: '清爽補水／抗氧精華',
+            time: '20 秒',
+            detail: '擦上玻尿酸、積雪草或維他命C精華，幫角質層快速補水，減少白天因乾燥引起的代償性出油。'
+          },
+          {
+            step: 'STEP 03',
+            title: '輕盈鎖水乳液／凝露',
+            time: '20 秒',
+            detail: '油肌與混合肌挑選無油水凝露薄擦一層即可；乾性肌可擦保濕乳液，將水分鎖在肌底。'
+          },
+          {
+            step: 'STEP 04',
+            title: '日間防曬（最關鍵抗老步驟）',
+            time: '30 秒',
+            detail: '紫外線是造成出油、毛孔粗大、曬黑與老化的頭號元兇！通勤選擇 SPF30~50 的水感防曬凝露，清爽不泛白。'
+          }
+        ]
+      },
+      {
+        id: 'pm',
+        label: '晚上保養 (PM)',
+        subtitle: '重點在於「徹底洗淨髒污 ＋ 機能精華修護 ＋ 夜間鎖水」，把握睡眠黃金修護期。',
+        steps: [
+          {
+            step: 'STEP 01',
+            title: '徹底清潔臉部髒污',
+            time: '60 秒',
+            detail: '使用胺基酸洗面乳揉出綿密泡沫，針對易出油的鼻翼、額頭與下巴輕柔畫圈按摩後以溫水沖淨（若有擦防水防曬可先用卸妝水）。'
+          },
+          {
+            step: 'STEP 02',
+            title: '機能型調理精華（對症下藥）',
+            time: '30 秒',
+            detail: '夜間沒有紫外線干擾，最適合擦水楊酸（抗痘去粉刺）、A醇（抗老細緻毛孔）或高濃度B5修護精華。'
+          },
+          {
+            step: 'STEP 03',
+            title: '修護鎖水乳液／修護霜',
+            time: '30 秒',
+            detail: '最後一步擦上保濕乳液或 IHADA 修護霜封存營養，避免冷氣房整晚吹乾臉部水分。'
+          }
+        ]
+      },
+      {
+        id: 'weekly',
+        label: '每週加強 (Weekly)',
+        subtitle: '每週只需額外花 10 分鐘做 1～2 次深層週期保養，讓日常保養吸收力翻倍。',
+        steps: [
+          {
+            step: 'WEEKLY 01',
+            title: '溫和泥膜／酸類毛孔大掃除（每週 1 次）',
+            time: '10 分鐘',
+            detail: '針對鼻頭黑頭與 T 字粉刺，可局部敷高嶺土泥膜或擦拭水楊酸棉片，溶解深層油脂堵塞（請避開磨砂膏硬搓）。'
+          },
+          {
+            step: 'WEEKLY 02',
+            title: '補水舒緩面膜／濕敷急救（每週 1～2 次）',
+            time: '10 分鐘',
+            detail: '熬夜加班、戶外曝曬或刮鬍後皮膚乾燥粗糙時，敷一片單純玻尿酸或積雪草保濕面膜，快速恢復水潤透亮。'
+          },
+          {
+            step: 'WEEKLY 03',
+            title: '更換枕頭套與清洗刮鬍刀（每週 1 次）',
+            time: '日常習慣',
+            detail: '枕頭套累積的汗水、皮脂與塵蟎是臉頰反覆長痘的隱形殺手，每週換洗枕套並清潔刮鬍刀片，勝過擦昂貴保養品。'
+          }
+        ]
+      }
+    ];
+
+    let activeRoutineTab = 'am';
+
+    function renderRoutineTabs() {
+      const container = document.getElementById('routine-tabs');
+      container.innerHTML = routineTabsData.map(tab => {
+        const isActive = tab.id === activeRoutineTab;
+        return `
+          <button
+            type="button"
+            onclick="selectRoutineTab('${tab.id}')"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium tracking-wider transition-all ${
+              isActive
+                ? 'bg-sage text-white shadow-sm'
+                : 'text-muted hover:text-charcoal'
+            }"
+          >
+            ${tab.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderRoutineContent() {
+      const current = routineTabsData.find(t => t.id === activeRoutineTab) || routineTabsData[0];
+      const container = document.getElementById('routine-content');
+      container.classList.remove('animate-fade-up');
+      void container.offsetWidth;
+      container.classList.add('animate-fade-up');
+
+      const gridCols = current.steps.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3';
+
+      container.innerHTML = `
+        <p class="text-sm text-sage font-medium mb-6 bg-surface inline-block px-4 py-2 rounded-full border border-hairline">
+          ${current.subtitle}
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-2 ${gridCols} gap-5">
+          ${current.steps.map(s => `
+            <div class="bg-surface rounded-2xl p-6 border border-hairline shadow-soft flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="text-xs font-bold tracking-widest text-sage">${s.step}</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-cream border border-hairline text-[11px] text-muted">
+                    約 ${s.time}
+                  </span>
+                </div>
+                <h4 class="text-base font-semibold text-charcoal mb-2.5 leading-snug">${s.title}</h4>
+                <p class="text-sm text-muted leading-relaxed">${s.detail}</p>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function selectRoutineTab(tabId) {
+      activeRoutineTab = tabId;
+      renderRoutineTabs();
+      renderRoutineContent();
+    }
+
+    // =========================================================================
+    // 4. 日韓精選推薦資料庫與渲染
+    // =========================================================================
+    const koreaProducts = [
+      {
+        name: 'Torriden DIVE-IN 5D微分子玻尿酸保濕精華',
+        category: '補水精華',
+        keyIngredient: '5D 低分子玻尿酸 ＋ 維他命 B5 泛醇 ＋ 尿囊素',
+        texture: '如水般清透流動質地、3 秒吸收零黏膩',
+        target: '全膚質補水、討厭油膩感的男性首選',
+        desc: '韓國 Olive Young 常年冠軍，台灣 Dcard 網友公認「夏天擦也完全沒存在感」的純粹補水神器。',
+        twClimate: true,
+        twReview: true
+      },
+      {
+        name: 'GRAFEN 石墨烯鎮靜綠色多合一乳液',
+        category: 'All-in-One 多效乳',
+        keyIngredient: '冰花萃取 ＋ 三重玻尿酸 ＋ 菸鹼醯胺 ＋ 腺苷',
+        texture: '清爽水凝乳質地、一瓶抵化妝水與乳液',
+        target: '忙碌上班族、想 10 秒完成保養的懶人男性',
+        desc: '專為男性設計的四效合一配方，舒緩刮鬍後乾燥泛紅並提亮暗沉，吸收後呈現清爽霧面感。',
+        twClimate: true,
+        twReview: false
+      },
+      {
+        name: 'SKIN1004 馬達加斯加積雪草精華液',
+        category: '舒緩安瓶',
+        keyIngredient: '100% 單一高純度馬達加斯加積雪草萃取',
+        texture: '純水感滴管安瓶、無色無味極致溫和',
+        target: '敏弱泛紅肌、刮鬍後鎮靜、油痘肌穩膚',
+        desc: '成分極度單純無負擔，針對台灣悶熱天氣引起的泛紅躁動與刮鬍不適具有極佳降溫舒緩力。',
+        twClimate: true,
+        twReview: true
+      },
+      {
+        name: 'Round Lab 獨島白樺樹保濕防曬霜 SPF50+ PA++++',
+        category: '水感防曬',
+        keyIngredient: '江原道白樺樹汁 ＋ 玻尿酸 ＋ 菸鹼醯胺',
+        texture: '宛如清爽保濕乳液、不泛白、不熏眼',
+        target: '日常通勤防曬、抗拒傳統厚重防曬的男性',
+        desc: '打破男性對防曬油膩死白的刻板印象，推開就像擦保濕乳液般自然服貼，台灣網友口碑極高。',
+        twClimate: true,
+        twReview: true
+      },
+      {
+        name: 'COSRX 水楊酸毛孔淨化精華液',
+        category: '控油抗痘精華',
+        keyIngredient: '4% 天然甜菜鹼水楊酸 (BHA) ＋ 菸鹼醯胺',
+        texture: '微稠水感精華、清爽滲透不堵塞毛孔',
+        target: '油性肌、鼻頭黑頭粉刺、容易冒痘族群',
+        desc: '比傳統水楊酸更溫和不易脫皮，夜間局部或全臉薄擦能有效暢通毛孔、減少油光與粉刺堆積。',
+        twClimate: true,
+        twReview: true
+      },
+      {
+        name: 'AHC 男士專用多效合一保濕精華',
+        category: '刮鬍後修護精華',
+        keyIngredient: '植物舒緩萃取複合物 ＋ 玻尿酸保濕因子',
+        texture: '輕盈凝露精華、快速滲透帶淡雅清香',
+        target: '混合肌、注重刮鬍後保濕修護的男性',
+        desc: '專為男性粗大毛孔與刮鬍受損肌膚研發，一瓶兼顧補水與修護，CP值高且大容量耐用。',
+        twClimate: false,
+        twReview: true
+      }
+    ];
+
+    const japanProducts = [
+      {
+        name: '資生堂 IHADA 藥用護膚系列（高精製凡士林保濕修護霜／乳液）',
+        category: '屏障修護霜／乳',
+        keyIngredient: '高精製醫療級凡士林 ＋ 甘草酸二鉀（無香料、無酒精）',
+        texture: '絲滑輕盈霜感、形成透氣鎖水網卻完全不悶痘',
+        target: '台灣換季泛紅、A醇後修護、混合／敏弱肌',
+        desc: '日本藥妝熱銷修護神霜，能溫和封存水分並舒緩受損屏障，搭配 A 醇或換季乾燥時極為安心。',
+        twClimate: true,
+        twReview: true
+      },
+      {
+        name: 'Suntory 三得利 VARON 汎倫紳仕多效活顏精華',
+        category: '抗老多效精華',
+        keyIngredient: '威士忌酒桶萃取 ＋ 肌醇 ＋ 乙醯六胜肽-8',
+        texture: '獨家 WOW 三層滲透技術，滋潤不黏膩',
+        target: '30+ 輕熟男抗老、油水調理',
+        desc: '一瓶依序釋放化妝水、精華與乳液，針對熟齡男性暗沉與細紋提供高質感修護。',
+        twClimate: false,
+        twReview: true
+      },
+      {
+        name: 'LUCIDO 倫士度 男性全效護膚系列',
+        category: '全效護膚',
+        keyIngredient: '低刺激保濕成分（無香料設計）',
+        texture: '日系細膩無負擔質地、無厚重油膜感',
+        target: '討厭香味、注重清爽細節的男性',
+        desc: '專為亞洲男性膚質打造，吸收後皮膚呈現自然乾爽霧面感。',
+        twClimate: true,
+        twReview: false
+      },
+      {
+        name: 'IPSA 美膚機能液（流金水）',
+        category: '穩膚機能水',
+        keyIngredient: '無酒精穩膚保濕複合配方',
+        texture: '如清水般極致清爽、可單擦或濕敷',
+        target: '油水失衡、易長閉鎖粉刺與顆粒感',
+        desc: '專櫃級中性人氣王，調理台灣潮濕氣候常見的油水不平衡與粗糙顆粒。',
+        twClimate: false,
+        twReview: true
+      },
+      {
+        name: '曼秀雷敦 水潤肌超保濕水感防曬凝露',
+        category: '日常防曬',
+        keyIngredient: '玻尿酸保濕成分 ＋ 高係數防曬',
+        texture: '極水感凝露質地、不泛白、不咬手',
+        target: '台灣通勤族、討厭黏膩防曬的男性',
+        desc: '推開瞬間化水，宛如擦清爽乳液般的無痛防曬入門首選，肥皂洗面乳即可輕鬆洗淨。',
+        twClimate: true,
+        twReview: false
+      },
+      {
+        name: 'UNO 洗顏系列（新炭／新淨／新潤）',
+        category: '潔顏慕斯／乳',
+        keyIngredient: '竹炭吸附微粒／保濕洗淨成分',
+        texture: '泡沫綿密、去油力強、洗後極度清爽',
+        target: '爆汗油肌、台灣夏日標配',
+        desc: 'Dcard / PTT 討論度極高的開架常勝軍，可依膚質選擇控油炭洗顏或溫和保濕款。',
+        twClimate: true,
+        twReview: false
+      }
+    ];
+
+    let onlyTaiwanRecommended = false;
+
+    function createProductCard(p) {
+      const hasLabels = p.twClimate || p.twReview;
+      return `
+        <article class="bg-surface rounded-2xl p-6 border border-hairline shadow-soft hover:shadow-card-hover transition-all flex flex-col justify-between animate-fade-up">
+          <div>
+            <!-- 頂部分類與台灣標註標籤 -->
+            <div class="flex flex-wrap items-center gap-2 mb-3.5">
+              <span class="px-2.5 py-0.5 rounded-md bg-cream border border-hairline text-[11px] font-medium text-muted">
+                ${p.category}
+              </span>
+              ${p.twClimate ? `
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sage-light text-sage text-[11px] font-medium">
+                  <span class="w-1.5 h-1.5 rounded-full bg-sage"></span>台灣氣候適用
+                </span>
+              ` : ''}
+              ${p.twReview ? `
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-mist-light text-mist text-[11px] font-medium">
+                  <span class="w-1.5 h-1.5 rounded-full bg-mist"></span>台灣網友好評
+                </span>
+              ` : ''}
+            </div>
+
+            <!-- 產品名稱 -->
+            <h4 class="text-base font-semibold text-charcoal leading-snug tracking-wide mb-3">
+              ${p.name}
+            </h4>
+
+            <!-- 簡短口碑說明 -->
+            <p class="text-sm text-muted leading-relaxed mb-5">
+              ${p.desc}
+            </p>
+          </div>
+
+          <!-- 規格細節列表 -->
+          <div class="pt-4 border-t border-hairline/70 space-y-2 text-xs">
+            <div class="flex gap-2">
+              <span class="text-muted shrink-0 w-14">主打成分</span>
+              <span class="text-charcoal font-medium">${p.keyIngredient}</span>
+            </div>
+            <div class="flex gap-2">
+              <span class="text-muted shrink-0 w-14">質地體感</span>
+              <span class="text-charcoal">${p.texture}</span>
+            </div>
+            <div class="flex gap-2">
+              <span class="text-muted shrink-0 w-14">適合族群</span>
+              <span class="text-charcoal">${p.target}</span>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderRecommendations() {
+      const filterFn = p => !onlyTaiwanRecommended || (p.twClimate || p.twReview);
+      const filteredKR = koreaProducts.filter(filterFn);
+      const filteredJP = japanProducts.filter(filterFn);
+
+      document.getElementById('kr-count').textContent = `顯示 ${filteredKR.length} / ${koreaProducts.length} 款`;
+      document.getElementById('jp-count').textContent = `顯示 ${filteredJP.length} / ${japanProducts.length} 款`;
+
+      document.getElementById('korea-grid').innerHTML = filteredKR.map(createProductCard).join('');
+      document.getElementById('japan-grid').innerHTML = filteredJP.map(createProductCard).join('');
+    }
+
+    // =========================================================================
+    // 5. 客製化保養推薦組合 (Routine Builder) 資料庫與配對演算法
+    // =========================================================================
+    const builderGoals = [
+      { id: 'oil_acne', label: '控油抗痘', desc: '改善出油、粉刺與毛孔' },
+      { id: 'hydration', label: '深層保濕', desc: '改善乾燥緊繃與缺水' },
+      { id: 'brightening', label: '提亮淡斑／改善暗沉', desc: '掃去熬夜蠟黃與痘印' },
+      { id: 'anti_aging', label: '抗初老／緊緻', desc: '細緻膚質與撫平細紋' },
+      { id: 'soothing', label: '舒緩修護泛紅', desc: '穩定刮鬍不適與敏弱屏障' }
+    ];
+
+    const builderSkins = [
+      { id: 'oily', label: '油性肌' },
+      { id: 'combination', label: '混合肌' },
+      { id: 'dry', label: '乾性肌' },
+      { id: 'sensitive', label: '敏弱肌' }
+    ];
+
+    // 精選產品資料庫（涵蓋日韓、台灣高評價好物與使用者既有單品）
+    const builderCatalog = [
+      // --- 潔顏類 (Cleanser) ---
+      {
+        id: 'sr_neogence_retinol',
+        slot: 'serum',
+        time: ['pm'],
+        name: 'Neogence 霓淨思 1% 全效逆時／新生 A 醇精萃',
+        origin: '台灣經典',
+        twFavorite: true,
+        isUserOwnedOption: true,
+        ownedSubtitle: '1% 高濃度 A 醇＋補骨脂酚・限夜間抗老／細緻毛孔',
+        ingredients: '1% 精純 A 醇 ＋ 補骨脂酚 ＋ 胜肽修護配方',
+        texture: '輕盈水乳精華質地、好推開不厚重、專攻細緻毛孔與初老紋理',
+        skins: ['oily', 'combination', 'dry', 'sensitive'],
+        goals: ['anti_aging', 'oil_acne', 'brightening'],
+        baseScore: 10
+      },
+      {
+        id: 'sr_innisfree_retinol',
+        slot: 'serum',
+        time: ['pm'],
+        name: 'innisfree A醇淨膚超修護安瓶',
+        origin: '韓國',
+        twFavorite: true,
+        ingredients: '溫和低濃度純 A 醇 ＋ 積雪草萃取 ＋ 神經醯胺',
+        texture: '清爽水乳安瓶質地、兼顧細緻抗初老與修護屏障',
+        skins: ['oily', 'combination', 'dry'],
+        goals: ['anti_aging', 'oil_acne'],
+        baseScore: 9
+      },
+      {
+        id: 'sr_lrp_b5',
+        slot: 'serum',
+        time: ['am', 'pm'],
+        name: '理膚寶水 B5 瞬效全面修復精華',
+        origin: '歐美／台灣口碑',
+        twFavorite: true,
+        ingredients: '10% 高濃度維生素原 B5 ＋ 積雪草苷',
+        texture: '潤澤修護精華、針對乾燥泛紅與受損肌快速穩膚',
+        skins: ['dry', 'sensitive'],
+        goals: ['soothing', 'hydration'],
+        baseScore: 8
+      },
+
+      // --- 鎖水乳液／面霜類 (Moisturizer) ---
+      {
+        id: 'mo_ihada_balm',
+        slot: 'moisturizer',
+        time: ['am', 'pm'],
+        name: '資生堂 IHADA 藥用高精製凡士林保濕修護霜',
+        origin: '日本',
+        twFavorite: true,
+        isUserOwnedOption: true,
+        ownedSubtitle: '高精製凡士林＋甘草酸二鉀・夜間封存鎖水／A醇穩膚搭檔',
+        ingredients: '高精製醫療級凡士林 ＋ 抗發炎甘草酸二鉀（無香料酒精）',
+        texture: '輕盈空氣感修護霜、觸膚即化形成透氣保護膜而不悶痘',
+        skins: ['dry', 'sensitive', 'combination', 'oily'],
+        goals: ['hydration', 'soothing', 'anti_aging'],
+        baseScore: 10
+      },
+      {
+        id: 'mo_orbis_gel',
+        slot: 'moisturizer',
+        time: ['am', 'pm'],
+        name: 'ORBIS 和漢淨肌保濕液（清爽型）',
+        origin: '日本',
+        twFavorite: true,
+        ingredients: '無油分保濕因子 ＋ 甘草酸鉀 ＋ 薏仁萃取',
+        texture: '100% 無油水感凝露、台灣濕熱夏天擦也完全零油光',
+        skins: ['oily', 'combination'],
+        goals: ['oil_acne', 'hydration'],
+        baseScore: 10
+      },
+      {
+        id: 'mo_ihada_emulsion',
+        slot: 'moisturizer',
+        time: ['am', 'pm'],
+        name: '資生堂 IHADA 藥用高精製凡士林修護乳液',
+        origin: '日本',
+        twFavorite: true,
+        ingredients: '高精製醫療級凡士林 ＋ 抗發炎甘草酸二鉀（無香料酒精）',
+        texture: '極致輕盈水乳液、形成透氣鎖水網卻完全不悶痘',
+        skins: ['sensitive', 'combination', 'dry'],
+        goals: ['soothing', 'hydration'],
+        baseScore: 9
+      },
+      {
+        id: 'cl_curel_foam',
+        slot: 'cleanser',
+        time: ['am', 'pm'],
+        name: 'Curél 珂潤 潤浸保濕洗顏慕絲',
+        origin: '日本',
+        twFavorite: true,
+        ingredients: '溫和胺基酸系潔淨成分 ＋ 保濕防護配方',
+        texture: '按壓即出綿密雲朵慕絲、洗後水潤完全不緊繃',
+        skins: ['dry', 'sensitive', 'combination', 'oily'],
+        goals: ['hydration', 'soothing', 'anti_aging', 'brightening'],
+        baseScore: 8
+      },
+      {
+        id: 'cl_cerave_hydrating',
+        slot: 'cleanser',
+        time: ['am', 'pm'],
+        name: 'CeraVe 適樂膚 輕柔保濕潔膚露',
+        origin: '歐美／台灣熱銷',
+        twFavorite: true,
+        ingredients: '三重神經醯胺 ＋ 玻尿酸（無香精、無皂鹼）',
+        texture: '無泡水凝乳質地、溫和帶走髒污同時修護皮脂膜',
+        skins: ['dry', 'sensitive'],
+        goals: ['hydration', 'soothing'],
+        baseScore: 9
+      },
+
+      // --- 精華／機能調理類 (Serum) ---
+      {
+        id: 'sr_cosrx_bha',
+        slot: 'serum',
+        time: ['pm'],
+        name: 'COSRX 水楊酸毛孔淨化精華液',
+        origin: '韓國',
+        twFavorite: true,
+        ingredients: '天然甜菜鹼水楊酸 (BHA) ＋ 菸鹼醯胺',
+        texture: '清透水感精華、快速滲透毛孔不黏膩',
+        skins: ['oily', 'combination'],
+        goals: ['oil_acne'],
+        baseScore: 9
+      },
+      {
+        id: 'sr_torriden_ha',
+        slot: 'serum',
+        time: ['am', 'pm'],
+        name: 'Torriden DIVE-IN 5D微分子玻尿酸保濕精華',
+        origin: '韓國',
+        twFavorite: true,
+        ingredients: '5D 低分子玻尿酸 ＋ 維他命 B5 泛醇',
+        texture: '如水般清透無負擔、上臉秒吸收不黏枕頭',
+        skins: ['oily', 'combination', 'dry', 'sensitive'],
+        goals: ['hydration'],
+        baseScore: 10
+      },
+      {
+        id: 'sr_skin1004_cica',
+        slot: 'serum',
+        time: ['am', 'pm'],
+        name: 'SKIN1004 馬達加斯加積雪草精華液',
+        origin: '韓國',
+        twFavorite: true,
+        ingredients: '100% 單一高純度馬達加斯加積雪草萃取',
+        texture: '極致清爽水感安瓶、刮鬍後或泛紅時瞬間降溫舒緩',
+        skins: ['sensitive', 'oily', 'combination', 'dry'],
+        goals: ['soothing', 'oil_acne'],
+        baseScore: 9
+      },
+      {
+        id: 'sr_melano_cc',
+        slot: 'serum',
+        time: ['am'],
+        name: '樂敦 Melano CC 高純度維他命C亮白精華',
+        origin: '日本',
+        twFavorite: true,
+        ingredients: '活性型維他命 C ＋ 維他命 E 衍生物 ＋ 甘草酸鉀',
+        texture: '微潤輕油感精華、點塗或全臉薄擦皆好吸收',
+        skins: ['oily', 'combination', 'dry'],
+        goals: ['brightening', 'oil_acne'],
+        baseScore: 9
+      },
+      {
+        id: 'sr_vt_reedle',
+        slot: 'serum',
+        time: ['pm'],
+        name: 'VT 微晶積雪草精華 100 (Reedle Shot)',
+        origin: '韓國',
+        twFavorite: false,
+        ingredients: '積雪草微晶導入技術 ＋ 玻尿酸 ＋ 蜂膠萃取',
+        texture: '水潤精華質地帶微細導入感、細緻毛孔紋理',
+        skins: ['oily', 'combination', 'dry'],
+        goals: ['anti_aging', 'oil_acne', 'brightening'],
+        baseScore: 8
+      },
+      {
+        id: 'sr_innisfree_retinol',
+        slot: 'serum',
+        time: ['pm'],
+        name: 'innisfree A醇淨膚超修護安瓶',
+        origin: '韓國',
+        twFavorite: true,
+        ingredients: '溫和低濃度純 A 醇 ＋ 積雪草萃取 ＋ 神經醯胺',
+        texture: '清爽水乳安瓶質地、兼顧細緻抗初老與修護屏障',
+        skins: ['oily', 'combination', 'dry'],
+        goals: ['anti_aging', 'oil_acne'],
+        baseScore: 9
+      },
+      {
+        id: 'sr_lrp_b5',
+        slot: 'serum',
+        time: ['am', 'pm'],
+        name: '理膚寶水 B5 瞬效全面修復精華',
+        origin: '歐美／台灣口碑',
+        twFavorite: true,
+        ingredients: '10% 高濃度維生素原 B5 ＋ 積雪草苷',
+        texture: '潤澤修護精華、針對乾燥泛紅與受損肌快速穩膚',
+        skins: ['dry', 'sensitive'],
+        goals: ['soothing', 'hydration'],
+        baseScore: 8
+      },
+
+      // --- 鎖水乳液／面霜類 (Moisturizer) ---
+      {
+        id: 'mo_orbis_gel',
+        slot: 'moisturizer',
+        time: ['am', 'pm'],
+        name: 'ORBIS 和漢淨肌保濕液（清爽型）',
+        origin: '日本',
+        twFavorite: true,
+        ingredients: '無油分保濕因子 ＋ 甘草酸鉀 ＋ 薏仁萃取',
+        texture: '100% 無油水感凝露、台灣濕熱夏天擦也完全零油光',
+        skins: ['oily', 'combination'],
+        goals: ['oil_acne', 'hydration'],
+        baseScore: 10
+      },
+      {
+        id: 'mo_ihada_emulsion',
+        slot: 'moisturizer',
+        time: ['am', 'pm'],
+        name: '資生堂 IHADA 藥用高精製凡士林修護乳液',
+        origin: '日本',
+        twFavorite: true,
+        ingredients: '高精製醫療級凡士林 ＋ 抗發炎甘草酸二鉀（無香料酒精）',
+        texture: '極致輕盈水乳液、形成透氣鎖水網卻完全不悶痘',
+        skins: ['sensitive', 'combination', 'dry'],
+        goals: ['soothing', 'hydration'],
+        baseScore: 10
+      },
+      {
+        id: 'mo_cerave_pm',
+        slot: 'moisturizer',
+        time: ['am', 'pm'],
+        name: 'CeraVe 適樂膚 全效超級修護乳 (PM乳)',
+        origin: '歐美／台灣熱銷',
+        twFavorite: true,
+        ingredients: '三重神經醯胺 ＋ 4% 菸鹼醯胺 (B3) ＋ 玻尿酸',
+        texture: '無油清爽乳液質地、補水修護同時均勻提亮膚色',
+        skins: ['combination', 'oily', 'sensitive', 'dry'],
+        goals: ['hydration', 'brightening', 'soothing'],
+        baseScore: 9
+      },
+      {
+        id: 'mo_curel_cream',
+        slot: 'moisturizer',
+        time: ['pm'],
+        name: 'Curél 珂潤 潤浸保濕深層乳霜',
+        origin: '日本',
+        twFavorite: true,
+        ingredients: '潤浸保濕 Ceramide 機能成分 ＋ 桉葉精華',
+        texture: '如鮮奶油般輕盈空氣感乳霜、高保濕卻不厚重黏膩',
+        skins: ['dry', 'sensitive'],
+        goals: ['hydration', 'soothing', 'anti_aging'],
+        baseScore: 9
+      },
+      {
+        id: 'mo_varon_allinone',
+        slot: 'moisturizer',
+        time: ['am', 'pm'],
+        name: 'Suntory 三得利 VARON 汎倫紳仕多效活顏精華',
+        origin: '日本',
+        twFavorite: false,
+        ingredients: '威士忌酒桶萃取 ＋ 肌醇 ＋ 乙醯六胜肽-8',
+        texture: '三層滲透技術，一瓶完成化粧水、精華與乳液鎖水',
+        skins: ['combination', 'dry', 'oily'],
+        goals: ['anti_aging', 'brightening'],
+        baseScore: 9
+      },
+
+      // --- 日間防曬類 (Sunscreen - 僅限 AM) ---
+      {
+        id: 'ss_mentholatum_gel',
+        slot: 'sunscreen',
+        time: ['am'],
+        name: '曼秀雷敦 水潤肌超保濕水感防曬凝露 SPF50+ PA++++',
+        origin: '日本',
+        twFavorite: true,
+        ingredients: '雙重玻尿酸保濕因子 ＋ 光耐久微膠囊防曬成分',
+        texture: '推開瞬間化水、完全不泛白不咬手、一般洗面乳可洗淨',
+        skins: ['oily', 'combination', 'dry'],
+        goals: ['hydration', 'brightening', 'anti_aging', 'oil_acne'],
+        baseScore: 10
+      },
+      {
+        id: 'ss_roundlab_birch',
+        slot: 'sunscreen',
+        time: ['am'],
+        name: 'Round Lab 獨島白樺樹保濕防曬霜 SPF50+ PA++++',
+        origin: '韓國',
+        twFavorite: true,
+        ingredients: '江原道白樺樹汁 ＋ 玻尿酸 ＋ 菸鹼醯胺',
+        texture: '宛如清爽保濕乳液般水潤服貼、無傳統防曬油膩感',
+        skins: ['combination', 'dry', 'sensitive', 'oily'],
+        goals: ['hydration', 'brightening', 'soothing', 'anti_aging'],
+        baseScore: 9
+      },
+      {
+        id: 'ss_curel_uv',
+        slot: 'sunscreen',
+        time: ['am'],
+        name: 'Curél 珂潤 潤浸保濕輕透水感防曬乳 SPF30 PA+++',
+        origin: '日本',
+        twFavorite: true,
+        ingredients: '純物理性氧化鋅防曬 ＋ Ceramide 保濕成分',
+        texture: '溫和低刺激水感乳液、敏弱肌與刮鬍後防曬首選',
+        skins: ['sensitive', 'dry'],
+        goals: ['soothing', 'hydration', 'brightening'],
+        baseScore: 9
+      }
+    ];
+
+    let builderState = {
+      selectedGoals: ['anti_aging', 'oil_acne'],
+      selectedSkin: 'combination',
+      preferTaiwanFriendly: true,
+      ownedProductIds: ['sr_neogence_retinol', 'mo_ihada_balm']
+    };
+
+    // 計算單品與使用者條件的匹配分數
+    function scoreProduct(product, slot, timeOfDay) {
+      if (product.slot !== slot) return -1;
+      if (!product.time.includes(timeOfDay)) return -1;
+
+      const isOwned = builderState.ownedProductIds.includes(product.id);
+      let score = product.baseScore;
+
+      // 若為使用者手邊已有單品，依專業保養規則決定是否優先排入
+      if (isOwned) {
+        if (product.id === 'sr_neogence_retinol' && timeOfDay === 'pm') {
+          return 120; // 1% A 醇精萃強制優先排入夜間機能精華
+        }
+        if (product.id === 'mo_ihada_balm') {
+          if (timeOfDay === 'pm') {
+            return 120; // IHADA 保濕修護霜強制優先排入夜間最終鎖水
+          }
+          if (timeOfDay === 'am') {
+            // 乾性肌或敏弱肌白天也適合用 IHADA 修護霜鎖水；油肌/混合肌白天改推清爽水乳以免台灣早晨太潤
+            if (builderState.selectedSkin === 'dry' || builderState.selectedSkin === 'sensitive') {
+              return 115;
+            }
+            return -5;
+          }
+        }
+      }
+
+      // 膚質匹配加權
+      if (product.skins.includes(builderState.selectedSkin)) {
+        score += 15;
+        if (product.skins[0] === builderState.selectedSkin) {
+          score += 5; // 首選膚質再加分
+        }
+      } else {
+        score -= 10;
+      }
+
+      // 保養目標匹配加權
+      const matchedGoals = builderState.selectedGoals.filter(g => product.goals.includes(g));
+      score += matchedGoals.length * 12;
+
+      // 台灣氣候／口碑加分開關
+      if (builderState.preferTaiwanFriendly && product.twFavorite) {
+        score += 8;
+      }
+
+      return score;
+    }
+
+    // 動態生成「為什麼這樣搭」白話選品與安全使用邏輯
+    function buildMatchReason(product, timeOfDay) {
+      const skinObj = builderSkins.find(s => s.id === builderState.selectedSkin);
+      const isOwned = builderState.ownedProductIds.includes(product.id);
+      const hasOwnedRetinol = builderState.ownedProductIds.includes('sr_neogence_retinol');
+      const hasOwnedIhada = builderState.ownedProductIds.includes('mo_ihada_balm');
+
+      // 專屬規則 1：手邊已有的 Neogence 1% A 醇精萃
+      if (isOwned && product.id === 'sr_neogence_retinol') {
+        const sensitiveTip = builderState.selectedSkin === 'sensitive'
+          ? '【敏弱肌提醒】建議採「做一休二」低頻率建立耐受，並搭配手邊 IHADA 修護霜做三明治保濕法。'
+          : '【使用提醒】僅限夜間擦拭（避開與高濃度酸類同晚疊擦），隔天早上務必擦足防曬！';
+        return `已優先將您手邊的 1% A 醇精萃排入夜間核心調理，精準針對抗老、毛孔與膚質細緻度作用。${sensitiveTip}`;
+      }
+
+      // 專屬規則 2：手邊已有的 IHADA 保濕修護霜
+      if (isOwned && product.id === 'mo_ihada_balm') {
+        if (timeOfDay === 'pm') {
+          const comboNote = hasOwnedRetinol
+            ? '剛好與您手邊的霓淨思 1% A 醇形成黃金搭檔，能緩衝 A 醇乾燥脫皮並穩固皮脂屏障。'
+            : '在夜間睡眠期間形成透氣鎖水保護膜，修護日間受損屏障且不致粉刺。';
+          return `直接沿用您手邊的 IHADA 保濕修護霜作為夜間收尾！${comboNote}`;
+        } else {
+          return `針對「${skinObj.label}」白天容易乾燥或泛紅的特性，直接沿用您手邊的 IHADA 修護霜薄擦鎖水，全天穩定不緊繃。`;
+        }
+      }
+
+      // 專屬規則 3：圍繞已有單品推薦的互補購買品項
+      if (product.slot === 'sunscreen' && timeOfDay === 'am' && hasOwnedRetinol) {
+        return `因為您晚上有使用「霓淨思 1% A 醇精萃」，白天角質對紫外線較敏感，強烈建議補齊這瓶水感防曬，避免反黑並守住抗老成果。`;
+      }
+
+      if (product.slot === 'serum' && timeOfDay === 'am' && hasOwnedRetinol) {
+        return `晚上已安排 1% A 醇煥膚，白天建議補齊這款無酸類的清爽補水／抗氧精華，與夜間 A 醇形成「日防護、夜修護」的完美循環。`;
+      }
+
+      if (product.slot === 'moisturizer' && timeOfDay === 'am' && hasOwnedIhada) {
+        return `您的 IHADA 修護霜已排入夜間深層鎖水；考量「${skinObj.label}」在台灣濕熱早晨需要更零油光的體感，白天建議補齊這瓶清爽水乳。`;
+      }
+
+      const matchedGoalLabels = builderState.selectedGoals
+        .filter(g => product.goals.includes(g))
+        .map(g => builderGoals.find(bg => bg.id === g)?.label);
+
+      const goalText = matchedGoalLabels.length > 0
+        ? `針對您想改善的「${matchedGoalLabels.join('、')}」`
+        : `作為「${skinObj.label}」日常基礎必備步驟`;
+
+      const timeNote = timeOfDay === 'am'
+        ? '白天使用能維持清爽無油光、不影響後續通勤活動。'
+        : '夜間使用能讓有效成分完整作用並穩定修護肌膚。';
+
+      return `${goalText}，此款質地非常契合「${skinObj.label}」需求，${timeNote}`;
+    }
+
+    // 取得早晚完整配對結果
+    function getGeneratedRoutines() {
+      const pickBest = (slot, timeOfDay, excludeIds = []) => {
+        const candidates = builderCatalog
+          .filter(p => p.slot === slot && p.time.includes(timeOfDay))
+          .map(p => {
+            let s = scoreProduct(p, slot, timeOfDay);
+            // 若夜間已排入 1% A 醇，白天精華優先挑選溫和補水或早 C 亮白，避免日夜重複刺激
+            if (timeOfDay === 'am' && slot === 'serum' && builderState.ownedProductIds.includes('sr_neogence_retinol')) {
+              if (p.id === 'sr_cosrx_bha' || p.id === 'sr_vt_reedle') s -= 20;
+              if (p.id === 'sr_torriden_ha' || p.id === 'sr_melano_cc' || p.id === 'sr_skin1004_cica') s += 10;
+            }
+            if (timeOfDay === 'pm' && excludeIds.includes(p.id) && builderState.selectedGoals.length > 1) {
+              s -= 6;
+            }
+            return { product: p, score: s };
+          })
+          .sort((a, b) => b.score - a.score);
+
+        return candidates[0]?.product;
+      };
+
+      // 早上 (AM)：清潔 -> 精華 -> 鎖水 -> 防曬
+      const amCleanser = pickBest('cleanser', 'am');
+      const amSerum = pickBest('serum', 'am');
+      const amMoisturizer = pickBest('moisturizer', 'am');
+      const amSunscreen = pickBest('sunscreen', 'am');
+
+      // 晚上 (PM)：清潔 -> 機能精華 -> 修護鎖水
+      const pmCleanser = pickBest('cleanser', 'pm');
+      const pmSerum = pickBest('serum', 'pm', [amSerum?.id]);
+      const pmMoisturizer = pickBest('moisturizer', 'pm');
+
+      return {
+        am: [
+          { stepTitle: 'AM 01｜溫和潔顏', product: amCleanser },
+          { stepTitle: 'AM 02｜補水／日間精華', product: amSerum },
+          { stepTitle: 'AM 03｜輕盈鎖水乳液', product: amMoisturizer },
+          { stepTitle: 'AM 04｜日間清爽防曬', product: amSunscreen }
+        ],
+        pm: [
+          { stepTitle: 'PM 01｜徹底洗淨髒污', product: pmCleanser },
+          { stepTitle: 'PM 02｜夜間機能調理精華', product: pmSerum },
+          { stepTitle: 'PM 03｜夜間修護鎖水', product: pmMoisturizer }
+        ]
+      };
+    }
+
+    function renderBuilderControls() {
+      // 渲染目標按鈕 (複選)
+      const goalContainer = document.getElementById('builder-goal-options');
+      goalContainer.innerHTML = builderGoals.map(goal => {
+        const isChecked = builderState.selectedGoals.includes(goal.id);
+        return `
+          <button
+            type="button"
+            onclick="toggleBuilderGoal('${goal.id}')"
+            class="text-left px-4 py-2.5 rounded-2xl border transition-all flex items-center gap-2.5 ${
+              isChecked
+                ? 'bg-sage text-white border-sage shadow-sm'
+                : 'bg-cream text-charcoal border-hairline hover:border-sage/50'
+            }"
+          >
+            <span class="w-4 h-4 rounded flex items-center justify-center border ${
+              isChecked ? 'bg-white text-sage border-white' : 'border-muted/40 bg-white'
+            }">
+              ${isChecked ? `<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>` : ''}
+            </span>
+            <div>
+              <span class="text-xs sm:text-sm font-medium block">${goal.label}</span>
+              <span class="text-[11px] block ${isChecked ? 'text-white/85' : 'text-muted'}">${goal.desc}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('builder-goal-hint').textContent = `已選 ${builderState.selectedGoals.length} / 3 項`;
+
+      // 渲染膚質按鈕 (單選)
+      const skinContainer = document.getElementById('builder-skin-options');
+      skinContainer.innerHTML = builderSkins.map(skin => {
+        const isSelected = builderState.selectedSkin === skin.id;
+        return `
+          <button
+            type="button"
+            onclick="selectBuilderSkin('${skin.id}')"
+            class="px-4 py-3 rounded-2xl border text-xs sm:text-sm font-medium tracking-wider transition-all flex items-center justify-center gap-2 ${
+              isSelected
+                ? 'bg-mist text-white border-mist shadow-sm'
+                : 'bg-cream text-charcoal border-hairline hover:border-mist/50'
+            }"
+          >
+            <span class="w-2 h-2 rounded-full ${isSelected ? 'bg-white' : 'bg-muted/30'}"></span>
+            ${skin.label}
+          </button>
+        `;
+      }).join('');
+
+      // 渲染「手邊已有保養品」勾選區
+      const ownedContainer = document.getElementById('builder-owned-options');
+      const ownedCandidates = builderCatalog.filter(p => p.isUserOwnedOption);
+      ownedContainer.innerHTML = ownedCandidates.map(item => {
+        const isOwned = builderState.ownedProductIds.includes(item.id);
+        return `
+          <button
+            type="button"
+            onclick="toggleOwnedProduct('${item.id}')"
+            class="text-left p-4 rounded-2xl border transition-all flex items-start gap-3 ${
+              isOwned
+                ? 'bg-sage-light/70 border-sage text-charcoal shadow-sm'
+                : 'bg-cream border-hairline text-muted hover:border-sage/40'
+            }"
+          >
+            <span class="mt-0.5 w-5 h-5 rounded-md flex items-center justify-center shrink-0 border ${
+              isOwned ? 'bg-sage text-white border-sage' : 'bg-white border-muted/40'
+            }">
+              ${isOwned ? `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>` : ''}
+            </span>
+            <div class="flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs sm:text-sm font-semibold text-charcoal">${item.name}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-medium ${
+                  isOwned ? 'bg-sage text-white' : 'bg-surface border border-hairline text-muted'
+                }">
+                  ${isOwned ? '已納入課表' : '點擊加入'}
+                </span>
+              </div>
+              <p class="text-xs text-muted mt-1 leading-relaxed">${item.ownedSubtitle}</p>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function createBuilderCard(item, timeOfDay) {
+      const p = item.product;
+      const reason = buildMatchReason(p, timeOfDay);
+      const isAm = timeOfDay === 'am';
+      const isOwned = builderState.ownedProductIds.includes(p.id);
+
+      return `
+        <article class="rounded-2xl p-5 sm:p-6 border transition-all flex flex-col justify-between ${
+          isOwned
+            ? 'bg-sage-light/30 border-sage/50 shadow-soft'
+            : 'bg-surface border-hairline shadow-soft hover:shadow-card-hover'
+        }">
+          <div>
+            <!-- 頂部步驟與標籤 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-semibold tracking-wider ${isAm ? 'text-sage' : 'text-mist'}">
+                ${item.stepTitle}
+              </span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${isOwned ? `
+                  <span class="px-2.5 py-0.5 rounded-full bg-sage text-white text-[11px] font-semibold tracking-wide">
+                    手邊已有・直接沿用
+                  </span>
+                ` : `
+                  <span class="px-2.5 py-0.5 rounded-full bg-mist-light text-mist text-[11px] font-semibold">
+                    建議補齊購買
+                  </span>
+                `}
+                <span class="px-2 py-0.5 rounded-md bg-cream border border-hairline text-[11px] font-medium text-charcoal">
+                  ${p.origin}
+                </span>
+              </div>
+            </div>
+
+            <!-- 產品名稱 -->
+            <h4 class="text-base font-semibold text-charcoal leading-snug mb-3">
+              ${p.name}
+            </h4>
+
+            <!-- 核心成分與質地 -->
+            <div class="space-y-1.5 text-xs mb-4 bg-surface/90 rounded-xl p-3.5 border border-hairline/70">
+              <div class="flex gap-2">
+                <span class="text-muted shrink-0 w-14">核心成分</span>
+                <span class="text-charcoal font-medium">${p.ingredients}</span>
+              </div>
+              <div class="flex gap-2">
+                <span class="text-muted shrink-0 w-14">質地特色</span>
+                <span class="text-charcoal">${p.texture}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 為什麼這樣搭 -->
+          <div class="pt-3 border-t border-hairline/70">
+            <p class="text-[11px] font-semibold uppercase tracking-wider mb-1 ${isAm ? 'text-sage' : 'text-mist'}">
+              ${isOwned ? '排程與使用提醒' : '為什麼建議補齊'}
+            </p>
+            <p class="text-xs text-muted leading-relaxed">
+              ${reason}
+            </p>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderBuilderResult() {
+      const { am, pm } = getGeneratedRoutines();
+      const skinObj = builderSkins.find(s => s.id === builderState.selectedSkin);
+      const goalLabels = builderState.selectedGoals.map(
+        g => builderGoals.find(bg => bg.id === g)?.label
+      );
+
+      // 統計不重複單品：區分「手邊已有」與「需新購入」
+      const uniqueProducts = new Map();
+      [...am, ...pm].forEach(item => {
+        if (item.product) uniqueProducts.set(item.product.id, item.product);
+      });
+
+      let ownedUsedCount = 0;
+      let toBuyCount = 0;
+      uniqueProducts.forEach((_, id) => {
+        if (builderState.ownedProductIds.includes(id)) {
+          ownedUsedCount += 1;
+        } else {
+          toBuyCount += 1;
+        }
+      });
+
+      const container = document.getElementById('builder-result');
+      container.classList.remove('animate-fade-up');
+      void container.offsetWidth;
+      container.classList.add('animate-fade-up');
+
+      container.innerHTML = `
+        <!-- 專屬處方摘要橫幅 -->
+        <div class="bg-surface rounded-2xl border border-hairline px-6 py-4 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+            <span class="font-semibold text-charcoal">專屬配對處方：</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-mist-light text-mist font-medium">${skinObj.label}</span>
+            ${goalLabels.map(lbl => `
+              <span class="px-2.5 py-0.5 rounded-full bg-sage-light text-sage font-medium">${lbl}</span>
+            `).join('')}
+          </div>
+          <div class="text-xs text-muted flex flex-wrap items-center gap-2">
+            ${ownedUsedCount > 0 ? `<span class="px-2.5 py-1 rounded-full bg-sage-light text-sage font-medium">沿用已有 ${ownedUsedCount} 瓶</span>` : ''}
+            <span class="px-2.5 py-1 rounded-full bg-mist-light text-mist font-semibold">僅需額外購買 ${toBuyCount} 瓶</span>
+          </div>
+        </div>
+
+        <!-- 早上 (AM) 購買與使用建議 -->
+        <div class="mb-12">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-full bg-sage text-white flex items-center justify-center text-xs font-semibold">AM</span>
+              <div>
+                <h3 class="text-lg font-semibold text-charcoal tracking-wider">早上保養購買與順序建議</h3>
+                <p class="text-xs text-muted">重點：溫和去油 → 補水打底 → 輕盈鎖水 → 徹底防曬</p>
+              </div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+            ${am.map(item => createBuilderCard(item, 'am')).join('')}
+          </div>
+        </div>
+
+        <!-- 晚上 (PM) 購買與使用建議 -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-full bg-mist text-white flex items-center justify-center text-xs font-semibold">PM</span>
+              <div>
+                <h3 class="text-lg font-semibold text-charcoal tracking-wider">晚上保養購買與順序建議</h3>
+                <p class="text-xs text-muted">重點：徹底洗淨 → 機能精華重點修護 → 鎖水穩膚</p>
+              </div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            ${pm.map(item => createBuilderCard(item, 'pm')).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleOwnedProduct(productId) {
+      const idx = builderState.ownedProductIds.indexOf(productId);
+      if (idx > -1) {
+        builderState.ownedProductIds.splice(idx, 1);
+      } else {
+        builderState.ownedProductIds.push(productId);
+      }
+      renderBuilderControls();
+      renderBuilderResult();
+    }
+
+    function toggleBuilderGoal(goalId) {
+      const idx = builderState.selectedGoals.indexOf(goalId);
+      if (idx > -1) {
+        if (builderState.selectedGoals.length === 1) {
+          showToast('請至少保留 1 項保養目標');
+          return;
+        }
+        builderState.selectedGoals.splice(idx, 1);
+      } else {
+        if (builderState.selectedGoals.length >= 3) {
+          showToast('最多可同時複選 3 項保養目標');
+          return;
+        }
+        builderState.selectedGoals.push(goalId);
+      }
+      renderBuilderControls();
+      renderBuilderResult();
+    }
+
+    function selectBuilderSkin(skinId) {
+      builderState.selectedSkin = skinId;
+      renderBuilderControls();
+      renderBuilderResult();
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast-message');
+      const textEl = document.getElementById('toast-text');
+      textEl.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 2600);
+    }
+
+    function copyShoppingList() {
+      const { am, pm } = getGeneratedRoutines();
+      const skinObj = builderSkins.find(s => s.id === builderState.selectedSkin);
+      const goalLabels = builderState.selectedGoals
+        .map(g => builderGoals.find(bg => bg.id === g)?.label)
+        .join('、');
+
+      const ownedMap = new Map();
+      const buyMap = new Map();
+      [...am, ...pm].forEach(item => {
+        if (!item.product) return;
+        if (builderState.ownedProductIds.includes(item.product.id)) {
+          ownedMap.set(item.product.id, item.product);
+        } else {
+          buyMap.set(item.product.id, item.product);
+        }
+      });
+
+      const lines = [
+        `【PURE.M 男性極簡保養處方與採購清單】`,
+        `搭配膚質：${skinObj.label}`,
+        `保養目標：${goalLabels}`,
+        ``,
+        ...(ownedMap.size > 0 ? [
+          `✅ 手邊已有（直接排入課表，免重複購買）：`,
+          ...Array.from(ownedMap.values()).map(p => `  - ${p.name}`),
+          ``
+        ] : []),
+        `🛒 建議補齊購買清單（共 ${buyMap.size} 瓶）：`,
+        ...Array.from(buyMap.values()).map(p => `  - ${p.name}（${p.origin}）`),
+        ``,
+        `☀️ 早上保養順序 (AM)：`,
+        ...am.map(item => {
+          const tag = builderState.ownedProductIds.includes(item.product.id) ? '[已有]' : '[新購]';
+          return `  - ${item.stepTitle}：${tag} ${item.product.name}`;
+        }),
+        ``,
+        `🌙 晚上保養順序 (PM)：`,
+        ...pm.map(item => {
+          const tag = builderState.ownedProductIds.includes(item.product.id) ? '[已有]' : '[新購]';
+          return `  - ${item.stepTitle}：${tag} ${item.product.name}`;
+        })
+      ];
+
+      const textToCopy = lines.join('\n');
+      const textarea = document.createElement('textarea');
+      textarea.value = textToCopy;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+
+      try {
+        document.execCommand('copy');
+        showToast('已複製早晚完整購物清單至剪貼簿！');
+      } catch (err) {
+        showToast('複製失敗，請手動選取清單內容');
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    // =========================================================================
+    // 6. 初始化與事件綁定
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      // 初始化原有四大互動區塊
+      renderSkinTabs();
+      renderSkinPanel();
+      renderIngredientFilters();
+      renderIngredients();
+      renderRoutineTabs();
+      renderRoutineContent();
+      renderRecommendations();
+
+      // 初始化客製化保養推薦組合 (Routine Builder)
+      renderBuilderControls();
+      renderBuilderResult();
+
+      const builderTwToggle = document.getElementById('builder-tw-toggle');
+      builderTwToggle.addEventListener('change', (e) => {
+        builderState.preferTaiwanFriendly = e.target.checked;
+        renderBuilderResult();
+      });
+
+      document.getElementById('builder-reset-btn').addEventListener('click', () => {
+        builderState = {
+          selectedGoals: ['anti_aging', 'oil_acne'],
+          selectedSkin: 'combination',
+          preferTaiwanFriendly: true,
+          ownedProductIds: ['sr_neogence_retinol', 'mo_ihada_balm']
+        };
+        builderTwToggle.checked = true;
+        renderBuilderControls();
+        renderBuilderResult();
+        showToast('已重設為預設推薦條件');
+      });
+
+      document.getElementById('builder-copy-btn').addEventListener('click', copyShoppingList);
+
+      // 台灣標註篩選開關
+      const toggle = document.getElementById('tw-filter-toggle');
+      toggle.addEventListener('change', (e) => {
+        onlyTaiwanRecommended = e.target.checked;
+        renderRecommendations();
+      });
+
+      // 手機版導覽列開關
+      const menuBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      const iconOpen = document.getElementById('menu-icon-open');
+      const iconClose = document.getElementById('menu-icon-close');
+
+      menuBtn.addEventListener('click', () => {
+        const isHidden = mobileMenu.classList.contains('hidden');
+        mobileMenu.classList.toggle('hidden', !isHidden);
+        iconOpen.classList.toggle('hidden', isHidden);
+        iconClose.classList.toggle('hidden', !isHidden);
+      });
+
+      // 點擊手機版導覽連結後自動收合選單
+      document.querySelectorAll('.mobile-nav-link').forEach(link => {
+        link.addEventListener('click', () => {
+          mobileMenu.classList.add('hidden');
+          iconOpen.classList.remove('hidden');
+          iconClose.classList.add('hidden');
+        });
+      });
+    });
+  </script>
+</body>
+</html>
