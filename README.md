@@ -7,6 +7,7 @@
 - `index.html`：首頁索引
 - `control-tutorial/`：PSU 數位電源自動控制實戰指南
 - `skin-care/`：男性臉部保養完全指南
+- `2026-kyoto-trip/`：酷企鵝京都一日手冊
 
 ## 新增其他靜態網站的方式
 

@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>酷企鵝大爺的京都一日特派任務手冊</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Noto+Sans+TC:wght@400;600;800;900&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #121212;
+      color: #18181b;
+    }
+    .font-pop {
+      font-family: 'Mochiy Pop One', 'Noto Sans TC', cursive, sans-serif;
+    }
+    /* 酷企鵝招牌波卡點點與鋸齒陰影 */
+    .comic-card {
+      background-color: #ffffff;
+      border: 3.5px solid #000000;
+      box-shadow: 6px 6px 0px #000000;
+    }
+    .comic-tag {
+      border: 2px solid #000000;
+      box-shadow: 3px 3px 0px #000000;
+    }
+    .badtz-badge {
+      background: #FFE600;
+      border: 3px solid #000;
+      box-shadow: 4px 4px 0px #000;
+    }
+    @media print {
+      body {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .page-break {
+        page-break-before: always;
+      }
+      .comic-card {
+        box-shadow: none !important;
+        border: 2px solid #000000 !important;
+      }
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-6 lg:p-10 flex flex-col items-center">
+
+  <!-- 頂部控制按鈕列 (列印與另存PDF) -->
+  <aside aria-label="PDF 列印控制列" class="w-full max-w-2xl mb-4 flex justify-between items-center bg-zinc-900 border-2 border-zinc-700 p-3 rounded-xl no-print">
+    <div class="text-zinc-300 text-xs sm:text-sm font-semibold flex items-center gap-2">
+      <span class="inline-block w-3 h-3 rounded-full bg-yellow-400 animate-ping"></span>
+      可直接點擊右側按鈕另存為 PDF 或截圖保存
+    </div>
+    <button onclick="window.print()" class="badtz-badge px-4 py-2 font-bold text-xs sm:text-sm rounded-lg hover:bg-yellow-300 active:translate-x-0.5 active:translate-y-0.5 transition-all flex items-center gap-1.5 cursor-pointer">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+      </svg>
+      另存為 PDF / 列印
+    </button>
+  </aside>
+
+  <!-- 主容器 (模擬手冊) -->
+  <main class="w-full max-w-2xl bg-zinc-100 border-4 border-black p-4 sm:p-7 rounded-2xl shadow-[10px_10px_0px_#FFE600] relative">
+    
+    <!-- 酷企鵝手冊封面主標題 -->
+    <header class="comic-card bg-black text-white p-5 rounded-xl mb-6 relative overflow-hidden">
+      <!-- 酷企鵝特徵髮雕 SVG 裝飾 -->
+      <div class="absolute -top-3 -right-3 w-24 h-24 bg-yellow-400 rotate-12 flex items-center justify-center font-black text-black text-xs comic-tag">
+        XO大爺欽點
+      </div>
+
+      <div class="flex items-center gap-3 mb-2">
+        <span class="bg-red-500 text-white font-black text-xs px-2.5 py-0.5 rounded-full border border-black">特派任務指令</span>
+        <span class="text-zinc-400 text-xs font-mono tracking-widest">KYOTO EXPEDITION 2026</span>
+      </div>
+
+      <h1 class="text-2xl sm:text-3xl font-black font-pop tracking-tight text-white mb-2 flex items-center gap-2">
+        <span>🖤 酷企鵝京都一日手冊 🖤</span>
+      </h1>
+      
+      <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed bg-zinc-900 border border-zinc-700 p-2.5 rounded-lg mt-3">
+        「喂！本大爺最討厭把時間花在迷路跟排爛隊上了！跟緊我的腳步，<strong>四橋出發</strong>、直衝 <strong>Chiikawa 狐狸店</strong> 搶限定周邊，再上 <strong>清水寺</strong> 吃飽喝足！」
+      </p>
+
+      <!-- 企鵝頭像 Q版徽章 -->
+      <div class="mt-4 flex items-center justify-between text-xs text-yellow-300 font-bold border-t border-zinc-800 pt-2">
+        <span>企鵝任務員：酷企鵝 (Bad Badtz-Maru)</span>
+        <span>隨身裝備：ICOCA / 胃容量 100%</span>
+      </div>
+    </header>
+
+    <!-- 08:05 四橋出發轉乘精算卡片 -->
+    <section class="comic-card p-4 rounded-xl mb-6 bg-yellow-50 border-yellow-400">
+      <div class="flex items-center justify-between border-b-2 border-black pb-2 mb-3">
+        <h2 class="text-sm sm:text-base font-black font-pop text-black flex items-center gap-1.5">
+          <span>⚡ 08:05 四橋出發 ➔ 08:33 特急 轉乘精算節點</span>
+        </h2>
+        <span class="text-[11px] bg-red-600 text-white px-2 py-0.5 rounded font-black">餘裕11分鐘</span>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+        <div class="bg-white border border-black p-2 rounded">
+          <div class="font-black text-black">08:05 四橋站</div>
+          <div class="text-[11px] text-zinc-600">刷卡進站，搭四橋線往西梅田（車程 3分）</div>
+        </div>
+        <div class="bg-white border border-black p-2 rounded">
+          <div class="font-black text-black">08:12 肥後橋站</div>
+          <div class="text-[11px] text-zinc-600">4號出口走地下聯絡通道（平路 6~8分）</div>
+        </div>
+        <div class="bg-white border border-black p-2 rounded">
+          <div class="font-black text-black">08:22 淀屋橋月台</div>
+          <div class="text-[11px] text-zinc-600">提早 11 分排隊，輕鬆入座 08:33 特急</div>
+        </div>
+        <div class="bg-yellow-200 border border-black p-2 rounded">
+          <div class="font-black text-red-600">09:15 丹波橋站</div>
+          <div class="text-[11px] text-zinc-800"><strong>同月台等3分</strong>，換 09:18 準急直達伏見</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 酷企鵝避坑指引：四橋出發密技 -->
+    <section class="comic-card p-4 rounded-xl mb-6 bg-amber-50">
+      <h2 class="text-base sm:text-lg font-black font-pop text-black mb-3 flex items-center gap-2">
+        <span class="bg-black text-yellow-300 px-2 py-0.5 rounded comic-tag text-sm">重要</span>
+        酷企鵝大爺的三大避坑警告！
+      </h2>
+      <ul class="text-xs sm:text-sm space-y-2 text-zinc-800 font-medium">
+        <li class="flex items-start gap-2">
+          <span class="text-red-600 font-black text-base leading-none">✖</span>
+          <div><strong>站名是「四橋站」</strong>（不是四之橋！大阪地鐵四橋線 Y14）。</div>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-red-600 font-black text-base leading-none">✖</span>
+          <div><strong>別跑去心齋橋站大迷宮折返跑！</strong> 四橋站搭四橋線（往西梅田）<strong>只要 1 站（2分鐘）到「肥後橋站」</strong>，走地下聯絡道 5 分鐘直達京阪淀屋橋站！</div>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-red-600 font-black text-base leading-none">✖</span>
+          <div><strong>京阪「特急」不停伏見稻荷！</strong> 最快走法：搭特急到<strong>「丹波橋站」同月台對面轉準急</strong>；或直接在淀屋橋搭「準急直達」！</div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 淀屋橋站出發時刻表 (08:30 前後 2 小時) -->
+    <section class="comic-card p-4 rounded-xl mb-6 bg-white">
+      <div class="flex items-center justify-between border-b-2 border-black pb-2 mb-3">
+        <h2 class="text-sm sm:text-base font-black font-pop text-black flex items-center gap-1.5">
+          <span>⏱️ 京阪淀屋橋發車時刻表</span>
+          <span class="text-xs font-normal text-zinc-500">(08:30 前後2小時)</span>
+        </h2>
+        <span class="text-[11px] bg-black text-white px-2 py-0.5 rounded font-bold">全刷IC卡</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="bg-zinc-100 border-b-2 border-black">
+              <th class="p-2 font-black text-black">時段</th>
+              <th class="p-2 font-black text-red-600">特急／快急（丹波橋換車最速）</th>
+              <th class="p-2 font-black text-emerald-700">準急／急行（直達伏見稻荷）</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-zinc-200 text-zinc-700">
+            <tr>
+              <td class="p-2 font-bold bg-zinc-50">06:30-07:00</td>
+              <td class="p-2">06:38(特急)、06:43(快急)、06:50(特急)</td>
+              <td class="p-2">06:35(準急)、06:50(準急)</td>
+            </tr>
+            <tr>
+              <td class="p-2 font-bold bg-zinc-50">07:00-08:00</td>
+              <td class="p-2">07:00、07:12、07:20、07:28、07:37、07:48、07:57 (特急)</td>
+              <td class="p-2">07:07、07:16、07:32、07:45、07:50、07:59 (準急)</td>
+            </tr>
+            <tr class="bg-yellow-100/70 border-y-2 border-black font-semibold text-black">
+              <td class="p-2 font-black flex items-center gap-1">
+                <span>⭐ 08:00-09:00</span>
+              </td>
+              <td class="p-2 text-red-700">08:05(特急)、08:20(特急)、<strong>08:33(特急推薦)</strong>、08:47(特急)</td>
+              <td class="p-2 text-emerald-800">08:12(準急)、08:23(準急)、<strong>08:30(準急)</strong>、08:51(準急)</td>
+            </tr>
+            <tr>
+              <td class="p-2 font-bold bg-zinc-50">09:00-10:00</td>
+              <td class="p-2">09:00(特急)、09:23(特急)、09:34(特急)、09:45(特急)</td>
+              <td class="p-2">09:17(準急)、09:25(準急)、09:36(準急)</td>
+            </tr>
+            <tr>
+              <td class="p-2 font-bold bg-zinc-50">10:00-10:30</td>
+              <td class="p-2">10:00(特急)、10:12(特急)、10:24(特急)</td>
+              <td class="p-2">10:04(<strong>急行</strong>)、10:15(準急)、10:27(<strong>急行</strong>)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 行程方案選擇切換標籤 -->
+    <div class="flex gap-2 mb-4 no-print">
+      <button id="btn-plan-a" onclick="switchPlan('A')" class="badtz-badge px-4 py-2 font-black text-xs sm:text-sm rounded-lg active:scale-95 transition-all">
+        方案 A：悠閒散策（伏見＋清水寺）
+      </button>
+      <button id="btn-plan-b" onclick="switchPlan('B')" class="bg-white border-2 border-black text-zinc-700 px-4 py-2 font-black text-xs sm:text-sm rounded-lg active:scale-95 transition-all">
+        方案 B：順遊金閣寺（緊湊備案）
+      </button>
+    </div>
+
+    <!-- 詳細特派行程路線與美食名店清單 (方案 A) -->
+    <div id="plan-a-content" class="space-y-6">
+      <div class="bg-black text-yellow-300 font-black px-3 py-1.5 rounded-lg text-xs flex items-center justify-between">
+        <span>【方案 A：經典悠閒版・放鬆散策推薦】</span>
+        <span class="text-[10px] text-zinc-300">伏見稻荷 ➔ 清水寺 ➔ 四條河原町</span>
+      </div>
+
+      <!-- STAGE 1 -->
+      <article class="comic-card p-4 rounded-xl bg-white relative">
+        <span class="absolute -top-3 left-4 bg-yellow-400 text-black font-black text-xs px-2.5 py-0.5 rounded comic-tag">
+          STAGE 01 • 08:15 ~ 11:30
+        </span>
+        <div class="mt-2 flex items-center justify-between border-b border-zinc-200 pb-2 mb-3">
+          <h3 class="font-black text-base text-zinc-900 font-pop">伏見稻荷：Chiikawa狐狸專賣店 ＆ 千本鳥居</h3>
+          <span class="text-xs text-zinc-500 font-mono">伏見稻荷站</span>
+        </div>
+        <p class="text-xs text-zinc-700 leading-relaxed mb-3">
+          從四橋站搭車出發，9:25 抵達伏見稻荷。出站直奔表參道旁 <strong>Chiikawa Mogumogu Honpo</strong> 確認整理券，搶攻限定狐狸玩偶與吊飾！隨後走入朱紅千本鳥居散步拍照，抵達奧社奉拜所即可折返。
+        </p>
+
+        <!-- 美食推薦 3 家 -->
+        <div class="bg-zinc-50 border-2 border-black rounded-lg p-3">
+          <div class="text-xs font-black text-red-600 mb-2 flex items-center gap-1">
+            <span>🥢 酷企鵝嚴選：伏見稻荷名店 3 選</span>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="border-l-4 border-yellow-400 pl-2">
+              <div class="font-bold text-black flex justify-between">
+                <span>1. <a href="https://maps.google.com/?cid=16672515268869780091" target="_blank" rel="noopener noreferrer" class="underline hover:text-red-600">Nezameya（祢ざめ家）</a></span>
+                <span class="text-[10px] bg-zinc-200 px-1 rounded">秀吉賜名名店</span>
+              </div>
+              <div class="text-zinc-600 text-[11px]">招牌現烤醬汁鰻魚飯香氣誘人，搭配正宗甘甜狐狸烏龍麵。</div>
+            </div>
+            <div class="border-l-4 border-yellow-400 pl-2">
+              <div class="font-bold text-black flex justify-between">
+                <span>2. <a href="https://maps.google.com/?cid=16705332123279982371" target="_blank" rel="noopener noreferrer" class="underline hover:text-red-600">炭燒鰻 土井活鰻 伏見稻荷本店</a></span>
+                <span class="text-[10px] bg-zinc-200 px-1 rounded">Google 4.6★</span>
+              </div>
+              <div class="text-zinc-600 text-[11px]">在地炭火現烤活鰻，外層酥脆焦香、肉質肥美厚實，老饕首選！</div>
+            </div>
+            <div class="border-l-4 border-yellow-400 pl-2">
+              <div class="font-bold text-black flex justify-between">
+                <span>3. 伏見稻荷 參道茶屋（或 OICY Village 小吃街）</span>
+                <span class="text-[10px] bg-zinc-200 px-1 rounded">日式點心輕食</span>
+              </div>
+              <div class="text-zinc-600 text-[11px]">現捏豆皮稻荷壽司、抹茶蕨餅紅豆湯，嘴饞隨時吃。</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- STAGE 2 -->
+      <article class="comic-card p-4 rounded-xl bg-white relative">
+        <span class="absolute -top-3 left-4 bg-yellow-400 text-black font-black text-xs px-2.5 py-0.5 rounded comic-tag">
+          STAGE 02 • 11:30 ~ 16:30
+        </span>
+        <div class="mt-2 flex items-center justify-between border-b border-zinc-200 pb-2 mb-3">
+          <h3 class="font-black text-base text-zinc-900 font-pop">清水寺 ➔ 二年坂・三年坂 ➔ 八坂神社</h3>
+          <span class="text-xs text-zinc-500 font-mono">清水五條站 + 計程車</span>
+        </div>
+        <p class="text-xs text-zinc-700 leading-relaxed mb-3">
+          伏見搭京阪至「清水五條站」，<strong>直接攔計程車上山直達清水寺門口</strong>（約800~1,000日圓），省下大爬坡苦力！參觀清水舞台後順坡走下三年坂、二年坂，一路逛到八坂神社。
+        </p>
+
+        <!-- 美食推薦 3 家 -->
+        <div class="bg-zinc-50 border-2 border-black rounded-lg p-3">
+          <div class="text-xs font-black text-emerald-700 mb-2 flex items-center gap-1">
+            <span>🍵 酷企鵝嚴選：清水寺・二年坂名店 3 選</span>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="border-l-4 border-black pl-2">
+              <div class="font-bold text-black flex justify-between">
+                <span>1. <a href="https://maps.google.com/?cid=665330198356481363" target="_blank" rel="noopener noreferrer" class="underline hover:text-emerald-700">清水順正 Okabeya（おかべ家）</a></span>
+                <span class="text-[10px] bg-zinc-200 px-1 rounded">京都湯豆腐名家</span>
+              </div>
+              <div class="text-zinc-600 text-[11px]">清水寺坡道旁幽靜庭園，招牌自家製生豆皮與細緻嫩豆腐宴。</div>
+            </div>
+            <div class="border-l-4 border-black pl-2">
+              <div class="font-bold text-black flex justify-between">
+                <span>2. 二年坂 釜座（Kamanza）</span>
+                <span class="text-[10px] bg-zinc-200 px-1 rounded">町家天婦羅蕎麥</span>
+              </div>
+              <div class="text-zinc-600 text-[11px]">老街木造建築中享用現炸海老天婦羅與手打蕎麥麵，極富京都韻味。</div>
+            </div>
+            <div class="border-l-4 border-black pl-2">
+              <div class="font-bold text-black flex justify-between">
+                <span>3. <a href="https://maps.google.com/?cid=10335870901261622773" target="_blank" rel="noopener noreferrer" class="underline hover:text-emerald-700">雲之茶 KUMONOCHA（清水三年坂店）</a></span>
+                <span class="text-[10px] bg-zinc-200 px-1 rounded">打卡甜點 NO.1</span>
+              </div>
+              <div class="text-zinc-600 text-[11px]">招牌雲朵抹茶慕斯與特調抹茶拿鐵，造型超萌，拍照打卡必去！</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- STAGE 3 -->
+      <article class="comic-card p-4 rounded-xl bg-white relative">
+        <span class="absolute -top-3 left-4 bg-yellow-400 text-black font-black text-xs px-2.5 py-0.5 rounded comic-tag">
+          STAGE 03 • 16:30 ~ 21:00
+        </span>
+        <div class="mt-2 flex items-center justify-between border-b border-zinc-200 pb-2 mb-3">
+          <h3 class="font-black text-base text-zinc-900 font-pop">鴨川微風 ➔ 四條河原町 ➔ 特急回大阪</h3>
+          <span class="text-xs text-zinc-500 font-mono">祇園四條站 ➔ 淀屋橋</span>
+        </div>
+        <p class="text-xs text-zinc-700 leading-relaxed mb-3">
+          漫步祇園花見小路與鴨川四條大橋欣賞傍晚天色，跨過橋前往繁華河原町吃晚餐與最後補貨！回程直接在「祇園四條站」搭京阪本線特急直達淀屋橋，經連通道回四橋站。
+        </p>
+
+        <!-- 美食推薦 3 家 -->
+        <div class="bg-zinc-50 border-2 border-black rounded-lg p-3">
+          <div class="text-xs font-black text-purple-700 mb-2 flex items-center gap-1">
+            <span>🍜 酷企鵝嚴選：四條河原町名店 3 選</span>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="border-l-4 border-yellow-400 pl-2">
+              <div class="font-bold text-black flex justify-between">
+                <span>1. <a href="https://maps.google.com/?cid=7790049876187503413" target="_blank" rel="noopener noreferrer" class="underline hover:text-purple-700">麵屋 豬一（Men-ya Inoichi）</a></span>
+                <span class="text-[10px] bg-zinc-200 px-1 rounded">必比登名拉麵</span>
+              </div>
+              <div class="text-zinc-600 text-[11px]">極致清澈黑/白醬油柴魚高湯，配炙燒黑毛和牛與極細麵，鮮香撲鼻。</div>
+            </div>
+            <div class="border-l-4 border-yellow-400 pl-2">
+              <div class="font-bold text-black flex justify-between">
+                <span>2. 炸牛元村（Gyukatsu Motomura 河原町店）</span>
+                <span class="text-[10px] bg-zinc-200 px-1 rounded">超人氣炙燒炸牛排</span>
+              </div>
+              <div class="text-zinc-600 text-[11px]">酥脆薄麵衣半熟牛肉，在個人小石板上烤到滋滋作響，肉香四溢！</div>
+            </div>
+            <div class="border-l-4 border-yellow-400 pl-2">
+              <div class="font-bold text-black flex justify-between">
+                <span>3. 浪花餃子 超超（Chao Chao 餃子 河原町店）</span>
+                <span class="text-[10px] bg-zinc-200 px-1 rounded">高CP薄皮一口煎餃</span>
+              </div>
+              <div class="text-zinc-600 text-[11px]">金黃羽翅香脆煎餃配冰生啤，多種餡料，走累了一口一顆超痛快！</div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- 方案 B：順遊金閣寺版 -->
+    <div id="plan-b-content" class="space-y-6 mt-6">
+      <div class="bg-red-600 text-white font-black px-3 py-1.5 rounded-lg text-xs flex items-center justify-between">
+        <span>【方案 B：順遊金閣寺版・機動備案】</span>
+        <span class="text-[10px] text-yellow-200">早鳥出發 ➔ 伏見 ➔ 清水寺 ➔ 金閣寺 ➔ 河原町</span>
+      </div>
+
+      <!-- B STAGE 1 -->
+      <article class="comic-card p-4 rounded-xl bg-white relative">
+        <span class="absolute -top-3 left-4 bg-red-500 text-white font-black text-xs px-2.5 py-0.5 rounded comic-tag">
+          B-01 • 07:50 ~ 10:45
+        </span>
+        <div class="mt-2 flex items-center justify-between border-b border-zinc-200 pb-2 mb-2">
+          <h3 class="font-black text-base text-zinc-900 font-pop">伏見稻荷：Chiikawa 第一批進店 ＆ 快拍千本鳥居</h3>
+          <span class="text-xs text-zinc-500 font-mono">07:50 四橋出發</span>
+        </div>
+        <p class="text-xs text-zinc-700 leading-relaxed">
+          四橋站 07:50 出發，搭乘 08:05 特急（丹波橋轉準急），08:50 前抵達伏見稻荷！09:00 第一批衝入 <strong>Chiikawa Mogumogu Honpo</strong> 搶限定周邊，隨後於千本鳥居入口精華段快拍留影，迅速折返保留腳力。
+        </p>
+      </article>
+
+      <!-- B STAGE 2 -->
+      <article class="comic-card p-4 rounded-xl bg-white relative">
+        <span class="absolute -top-3 left-4 bg-red-500 text-white font-black text-xs px-2.5 py-0.5 rounded comic-tag">
+          B-02 • 11:00 ~ 13:30
+        </span>
+        <div class="mt-2 flex items-center justify-between border-b border-zinc-200 pb-2 mb-2">
+          <h3 class="font-black text-base text-zinc-900 font-pop">清水寺舞台 ＆ 產寧坂午餐</h3>
+          <span class="text-xs text-zinc-500 font-mono">計程車直達清水寺</span>
+        </div>
+        <p class="text-xs text-zinc-700 leading-relaxed mb-2">
+          伏見搭京阪至清水五條轉計程車直抵仁王門前，快速參拜清水舞台與音羽之瀑。午餐在產寧坂周邊享用（Okabeya 湯豆腐或二年坂釜座蕎麥麵）。
+        </p>
+      </article>
+
+      <!-- B STAGE 3 金閣寺跨區重點 -->
+      <article class="comic-card p-4 rounded-xl bg-white relative border-2 border-red-500">
+        <span class="absolute -top-3 left-4 bg-black text-yellow-300 font-black text-xs px-2.5 py-0.5 rounded comic-tag">
+          B-03 • 13:30 ~ 16:00【跨區移動 ＆ 金閣寺】
+        </span>
+        <div class="mt-2 flex items-center justify-between border-b border-zinc-200 pb-2 mb-2">
+          <h3 class="font-black text-base text-zinc-900 font-pop">鹿苑寺（金閣寺）：金色倒影 ＆ 避坑專車</h3>
+          <span class="text-xs text-red-600 font-bold">17:00 閉門（16:30停售）</span>
+        </div>
+        <div class="p-2.5 bg-red-50 rounded-lg text-xs text-red-900 mb-3 border border-red-200">
+          ⚠️ <strong>酷企鵝避坑指南</strong>：從清水道千萬別搭巴士去金閣寺！京都午後跨區巴士極度壅塞（需耗時 60~75 分鐘）。<strong>強烈建議在產寧坂下車處直接攔計程車直達金閣寺門口</strong>（車程約 25~30 分鐘，費用約 3,000~3,500 日圓，省下大半時間）！
+        </div>
+        <p class="text-xs text-zinc-700 leading-relaxed mb-3">
+          抵達金閣寺參觀著名的舍利殿金色鏡湖倒影與日式庭園，拍下經典明信片美照！
+        </p>
+
+        <!-- 金閣寺美食推薦 3 家 -->
+        <div class="bg-zinc-50 border-2 border-black rounded-lg p-3">
+          <div class="text-xs font-black text-amber-700 mb-2 flex items-center gap-1">
+            <span>✨ 酷企鵝嚴選：金閣寺周邊名店 3 選</span>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="border-l-4 border-yellow-400 pl-2">
+              <div class="font-bold text-black flex justify-between">
+                <span>1. <a href="https://maps.google.com/?cid=8724750346975315140" target="_blank" rel="noopener noreferrer" class="underline hover:text-amber-700">權太呂 金閣寺店 (Gontaro)</a></span>
+                <span class="text-[10px] bg-zinc-200 px-1 rounded">京都百年手打麵</span>
+              </div>
+              <div class="text-zinc-600 text-[11px]">數十年日式町家建築，黃金柴魚高湯手打烏龍麵與酥脆海老天婦羅，暖心又暖胃。</div>
+            </div>
+            <div class="border-l-4 border-yellow-400 pl-2">
+              <div class="font-bold text-black flex justify-between">
+                <span>2. <a href="https://maps.google.com/?cid=17526289569467855526" target="_blank" rel="noopener noreferrer" class="underline hover:text-amber-700">洋食 Trombo（いただき 關係洋食名店）</a></span>
+                <span class="text-[10px] bg-zinc-200 px-1 rounded">Google 4.6★ 和牛漢堡排</span>
+              </div>
+              <div class="text-zinc-600 text-[11px]">金閣寺旁深受在地人推崇的京都洋食，現烤肉汁噴發的和牛漢堡排與酥嫩炸牛排。</div>
+            </div>
+            <div class="border-l-4 border-yellow-400 pl-2">
+              <div class="font-bold text-black flex justify-between">
+                <span>3. 茶和々 金閣寺店（Sawawa）</span>
+                <span class="text-[10px] bg-zinc-200 px-1 rounded">濃郁抹茶點心</span>
+              </div>
+              <div class="text-zinc-600 text-[11px]">參道前必吃的特濃宇治抹茶霜淇淋與現做抹茶蕨餅，解膩拍照最合適！</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- B STAGE 4 -->
+      <article class="comic-card p-4 rounded-xl bg-white relative">
+        <span class="absolute -top-3 left-4 bg-red-500 text-white font-black text-xs px-2.5 py-0.5 rounded comic-tag">
+          B-04 • 16:00 ~ 21:10
+        </span>
+        <div class="mt-2 flex items-center justify-between border-b border-zinc-200 pb-2 mb-2">
+          <h3 class="font-black text-base text-zinc-900 font-pop">市營巴士回河原町 ➔ 晚餐與補貨 ➔ 特急回大阪</h3>
+          <span class="text-xs text-zinc-500 font-mono">巴士 12/205 號 ➔ 祇園四條</span>
+        </div>
+        <p class="text-xs text-zinc-700 leading-relaxed">
+          金閣寺道搭乘巴士 12 或 205 號直達四條河原町，享用麵屋豬一或炸牛元村晚餐。20:00 前往祇園四條站搭京阪特急直達淀屋橋，經連通道回四橋站！
+        </p>
+      </article>
+    </div>
+
+    <script>
+      function switchPlan(plan) {
+        const btnA = document.getElementById('btn-plan-a');
+        const btnB = document.getElementById('btn-plan-b');
+        const contentA = document.getElementById('plan-a-content');
+        const contentB = document.getElementById('plan-b-content');
+
+        if (plan === 'A') {
+          contentA.style.display = 'block';
+          contentB.style.display = 'none';
+          btnA.className = 'badtz-badge px-4 py-2 font-black text-xs sm:text-sm rounded-lg active:scale-95 transition-all';
+          btnB.className = 'bg-white border-2 border-black text-zinc-700 px-4 py-2 font-black text-xs sm:text-sm rounded-lg active:scale-95 transition-all';
+        } else {
+          contentA.style.display = 'none';
+          contentB.style.display = 'block';
+          btnB.className = 'badtz-badge px-4 py-2 font-black text-xs sm:text-sm rounded-lg active:scale-95 transition-all';
+          btnA.className = 'bg-white border-2 border-black text-zinc-700 px-4 py-2 font-black text-xs sm:text-sm rounded-lg active:scale-95 transition-all';
+        }
+      }
+      // 預設顯示方案 A
+      switchPlan('A');
+    </script>
+
+    <!-- 酷企鵝特派清單備忘 -->
+    <footer class="mt-6 pt-4 border-t-2 border-black border-dashed">
+      <div class="bg-black text-white p-3 rounded-lg flex items-center justify-between text-xs">
+        <div class="flex items-center gap-2">
+          <span class="text-base">🎒</span>
+          <span>任務裝備：ICOCA交通卡（儲值2500円+）、球鞋、戰利品大折疊袋、行動電源</span>
+        </div>
+        <span class="font-pop text-yellow-300 text-sm hidden sm:inline">任務大成功！</span>
+      </div>
+    </footer>
+  </main>
+
+</body>
+</html>
