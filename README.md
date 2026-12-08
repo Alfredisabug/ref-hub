@@ -8,6 +8,7 @@
 - `control-tutorial/`：PSU 數位電源自動控制實戰指南
 - `skin-care/`：男性臉部保養完全指南
 - `2026-kyoto-trip/`：酷企鵝京都一日手冊
+- `xp10t-toast-guide/`：Sharp AX-XP10T 水波爐・柔軟濕潤全麥吐司新手指南
 
 ## 新增其他靜態網站的方式
 

@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Sharp AX-XP10T 水波爐・柔軟濕潤全麥吐司新手指南</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream: #FFF8EE;
+      --cream-deep: #F6EAD8;
+      --card: #FFFFFF;
+      --caramel: #C67D3B;
+      --caramel-light: #F3DEC4;
+      --ink: #1F2024;
+      --yellow: #FFD23F;
+      --muted: #5C5248;
+      --border: #1F2024;
+      --shadow: 4px 4px 0 #1F2024;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--cream);
+      background-image: radial-gradient(rgba(198, 125, 59, 0.12) 1px, transparent 1px);
+      background-size: 18px 18px;
+      color: var(--ink);
+      line-height: 1.55;
+      padding: 1.5rem 1rem 3.5rem;
+    }
+
+    .flyer {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    /* Top utility bar (hidden in print) */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      padding: 0.42rem 0.95rem;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--ink);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+    }
+
+    .btn-pill:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0 var(--ink);
+      background: var(--yellow);
+    }
+
+    .btn-pill--primary {
+      background: var(--yellow);
+    }
+
+    /* Hero Banner — open flyer masthead like a Japanese zine */
+    .hero {
+      position: relative;
+      padding: 0.4rem 0.2rem 1rem;
+      margin-bottom: 1.1rem;
+      border-bottom: 2.5px dashed var(--caramel);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.95fr;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .hero-badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      padding: 0.2rem 0.65rem;
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      background: var(--yellow);
+      color: var(--ink);
+    }
+
+    .badge--dark {
+      background: var(--ink);
+      color: var(--yellow);
+    }
+
+    .badge--caramel {
+      background: var(--caramel);
+      color: #FFFFFF;
+    }
+
+    .hero h1 {
+      font-size: 1.7rem;
+      font-weight: 900;
+      line-height: 1.28;
+      margin-bottom: 0.55rem;
+      letter-spacing: -0.01em;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(transparent 62%, var(--yellow) 62%);
+      padding: 0 0.15rem;
+    }
+
+    .hero-desc {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 0.8rem;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .hero-meta span {
+      background: var(--cream);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 0.25rem 0.55rem;
+    }
+
+    .hero-art {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-art img {
+      display: block;
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: var(--ink);
+      color: #FFFFFF;
+      border: 2.5px solid var(--border);
+      border-radius: 14px;
+      padding: 0.75rem 1.15rem;
+      margin-bottom: 1rem;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .section-head h2 {
+      font-size: 1.18rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .section-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--yellow);
+      color: var(--ink);
+      font-size: 0.78rem;
+      font-weight: 900;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .section-sub {
+      font-size: 0.8rem;
+      color: #E5DFD7;
+      font-weight: 500;
+    }
+
+    /* Tools layout */
+    .tools-top {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      align-items: stretch;
+    }
+
+    .tools-visual-card {
+      padding: 0.25rem 0.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .tools-visual-card img {
+      width: 100%;
+      max-width: 320px;
+      height: auto;
+      display: block;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+
+    .tools-visual-caption {
+      margin-top: 0.25rem;
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: var(--caramel);
+      text-align: center;
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .tool-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 3px 3px 0 var(--ink);
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.45rem;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .tool-card--featured {
+      grid-column: span 2;
+      background: linear-gradient(135deg, #FFFFFF 0%, #FFF7E6 100%);
+    }
+
+    .tool-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .tool-title {
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .tool-index {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--caramel);
+      color: #FFFFFF;
+      font-size: 0.78rem;
+      font-weight: 900;
+      border: 1.5px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .tool-tag {
+      font-size: 0.72rem;
+      font-weight: 900;
+      background: var(--yellow);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 0.12rem 0.5rem;
+      white-space: nowrap;
+    }
+
+    .tool-rec {
+      font-size: 0.84rem;
+      color: var(--ink);
+    }
+
+    .tool-rec strong {
+      color: var(--caramel);
+    }
+
+    .tool-price {
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: var(--cream);
+      border-left: 4px solid var(--caramel);
+      padding: 0.3rem 0.55rem;
+      border-radius: 0 6px 6px 0;
+    }
+
+    /* Callout + Floating Mascot (overlapping edge like Kyoto flyer) */
+    .callout-mascot {
+      position: relative;
+      background: var(--cream-deep);
+      border: 2px dashed var(--border);
+      border-radius: 16px;
+      padding: 0.9rem 1.1rem 0.9rem 132px;
+      margin: 1.1rem 0 1.1rem;
+      min-height: 104px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .mascot-sticker {
+      position: absolute;
+      left: -8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 132px;
+      height: 132px;
+      pointer-events: none;
+    }
+
+    .mascot-sticker img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(2px 3px 0 rgba(31, 32, 36, 0.16));
+    }
+
+    .callout-title {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 900;
+      background: var(--yellow);
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      padding: 0.12rem 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .callout-body {
+      font-size: 0.86rem;
+      color: var(--ink);
+    }
+
+    /* Pantry / Ingredient Recommendations */
+    .pantry-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 0.9rem 1rem;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .pantry-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .pantry-head h3 {
+      font-size: 0.98rem;
+      font-weight: 900;
+    }
+
+    .pantry-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.55rem 0.85rem;
+    }
+
+    .pantry-item {
+      background: var(--cream);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0.5rem 0.7rem;
+      font-size: 0.81rem;
+    }
+
+    .pantry-item strong {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--caramel);
+      margin-bottom: 0.12rem;
+    }
+
+    /* Page 2 */
+    .page-two {
+      margin-top: 2rem;
+    }
+
+    /* Recipe Ingredients A & B */
+    .recipe-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 0.9rem;
+      margin-bottom: 1rem;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .recipe-box {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 3px 3px 0 var(--ink);
+      padding: 0.85rem 1rem;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .recipe-box h3 {
+      font-size: 0.94rem;
+      font-weight: 900;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    .recipe-tag {
+      font-size: 0.72rem;
+      font-weight: 900;
+      background: var(--caramel-light);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 0.1rem 0.5rem;
+    }
+
+    .ing-list {
+      list-style: none;
+      display: grid;
+      gap: 0.28rem;
+      font-size: 0.85rem;
+    }
+
+    .ing-list--two-col {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.3rem 0.75rem;
+    }
+
+    .ing-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.4rem;
+      border-bottom: 1px dashed #D8C7B2;
+      padding-bottom: 0.2rem;
+    }
+
+    .ing-qty {
+      font-weight: 900;
+      color: var(--caramel);
+      white-space: nowrap;
+    }
+
+    .ing-note {
+      margin-top: 0.45rem;
+      font-size: 0.77rem;
+      color: var(--muted);
+    }
+
+    /* Steps Section */
+    .steps-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .step-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 3px 3px 0 var(--ink);
+      padding: 0.8rem 1rem;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.8rem;
+      align-items: start;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .step-card--with-mascot {
+      position: relative;
+      grid-template-columns: auto 1fr;
+      padding-right: 126px;
+      overflow: visible;
+    }
+
+    .step-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--yellow);
+      border: 2px solid var(--border);
+      font-size: 1rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-title {
+      font-size: 0.96rem;
+      font-weight: 900;
+      margin-bottom: 0.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .xp10t-cmd {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 900;
+      background: var(--ink);
+      color: var(--yellow);
+      border-radius: 6px;
+      padding: 0.12rem 0.48rem;
+    }
+
+    .step-body {
+      font-size: 0.84rem;
+      color: var(--ink);
+    }
+
+    .step-mascot {
+      position: absolute;
+      right: -10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 128px;
+      height: 128px;
+      pointer-events: none;
+    }
+
+    .step-mascot img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(2px 3px 0 rgba(31, 32, 36, 0.16));
+    }
+
+    /* Victory Footer — open illustration beside text, no outer card box */
+    .victory-card {
+      padding: 0.6rem 0.25rem 0.25rem;
+      display: grid;
+      grid-template-columns: 210px 1fr;
+      gap: 1.1rem;
+      align-items: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .victory-art {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .victory-art img {
+      display: block;
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+
+    .victory-card h3 {
+      font-size: 1.02rem;
+      font-weight: 900;
+      margin-bottom: 0.3rem;
+    }
+
+    .victory-card p {
+      font-size: 0.84rem;
+      color: var(--ink);
+    }
+
+    /* Responsive */
+    @media (max-width: 740px) {
+      .hero-grid,
+      .tools-top,
+      .tools-grid,
+      .pantry-grid,
+      .recipe-grid,
+      .victory-card {
+        grid-template-columns: 1fr;
+      }
+
+      .tool-card--featured {
+        grid-column: span 1;
+      }
+
+      .ing-list--two-col {
+        grid-template-columns: 1fr;
+      }
+
+      .callout-mascot {
+        padding: 0.85rem 1rem;
+      }
+
+      .mascot-sticker {
+        position: static;
+        transform: none;
+        width: 96px;
+        height: 96px;
+        margin: 0 auto 0.4rem;
+      }
+
+      .step-card--with-mascot {
+        grid-template-columns: auto 1fr;
+        padding-right: 1rem;
+      }
+
+      .step-mascot {
+        position: static;
+        transform: none;
+        width: 104px;
+        height: 104px;
+        grid-column: 1 / -1;
+        justify-self: center;
+      }
+    }
+
+    /* Print CSS — A4 2-Page Flyer */
+    @page {
+      size: A4 portrait;
+      margin: 9mm 11mm;
+    }
+
+    @media print {
+      * {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      body {
+        background: #FFF8EE !important;
+        background-image: none !important;
+        padding: 0;
+        font-size: 11px;
+        line-height: 1.38;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .flyer {
+        max-width: 100%;
+      }
+
+      .hero {
+        margin-bottom: 8px;
+        padding: 2px 0 8px;
+      }
+
+      .hero-grid {
+        grid-template-columns: 1.25fr 0.9fr;
+        padding: 0;
+        gap: 10px;
+      }
+
+      .hero h1 {
+        font-size: 18px;
+        margin-bottom: 4px;
+      }
+
+      .hero-desc {
+        font-size: 11px;
+        margin-bottom: 6px;
+      }
+
+      .hero-meta {
+        font-size: 10px;
+      }
+
+      .section-head {
+        padding: 6px 12px;
+        margin-bottom: 8px;
+      }
+
+      .section-head h2 {
+        font-size: 14px;
+      }
+
+      .tools-top {
+        grid-template-columns: 1.45fr 0.85fr;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+
+      .tools-grid {
+        gap: 7px;
+        margin-bottom: 8px;
+      }
+
+      .tool-card,
+      .pantry-card,
+      .recipe-box,
+      .step-card {
+        box-shadow: 2px 2px 0 #1F2024;
+        padding: 7px 10px;
+      }
+
+      .tools-visual-card {
+        padding: 2px 6px;
+      }
+
+      .tools-visual-card img {
+        max-width: 220px;
+      }
+
+      .tool-title {
+        font-size: 12px;
+      }
+
+      .tool-rec,
+      .tool-price,
+      .callout-body,
+      .pantry-item,
+      .step-body {
+        font-size: 10.5px;
+      }
+
+      .callout-mascot {
+        padding: 6px 10px 6px 96px;
+        margin: 8px 0;
+        min-height: 78px;
+      }
+
+      .mascot-sticker {
+        left: -4px;
+        width: 92px;
+        height: 92px;
+      }
+
+      .pantry-grid {
+        gap: 5px 8px;
+      }
+
+      .pantry-item {
+        padding: 4px 7px;
+      }
+
+      /* Force Page 2 break */
+      .page-two {
+        margin-top: 0;
+        break-before: page;
+        page-break-before: always;
+      }
+
+      .recipe-grid {
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+
+      .ing-list {
+        font-size: 10.5px;
+        gap: 2px;
+      }
+
+      .steps-layout {
+        gap: 6px;
+        margin-bottom: 8px;
+      }
+
+      .step-card {
+        padding: 6px 10px;
+        gap: 8px;
+      }
+
+      .step-card--with-mascot {
+        grid-template-columns: auto 1fr;
+        padding-right: 98px;
+      }
+
+      .step-mascot {
+        right: -6px;
+        width: 96px;
+        height: 96px;
+      }
+
+      .step-num {
+        width: 26px;
+        height: 26px;
+        font-size: 12px;
+      }
+
+      .step-title {
+        font-size: 12px;
+      }
+
+      .xp10t-cmd {
+        font-size: 10px;
+      }
+
+      .victory-card {
+        grid-template-columns: 155px 1fr;
+        padding: 4px 2px 0;
+        gap: 10px;
+      }
+
+      .victory-card h3 {
+        font-size: 12.5px;
+      }
+
+      .victory-card p {
+        font-size: 10.5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="flyer">
+    <!-- Top Utility Bar -->
+    <nav class="topbar no-print" aria-label="頁面工具列">
+      <a class="btn-pill" href="../">← 返回 Ref Hub</a>
+      <button class="btn-pill btn-pill--primary" type="button" onclick="window.print()">
+        🖨️ 列印 / 另存 A4 PDF（雙頁排版）
+      </button>
+    </nav>
+
+    <!-- PAGE 1: Hero + Tools + Shopping Tips + Pantry -->
+    <section class="page-one">
+      <header class="hero">
+        <div class="hero-grid">
+          <div>
+            <div class="hero-badge-row">
+              <span class="badge badge--dark">SHARP AX-XP10T 專用</span>
+              <span class="badge">50% 全麥比例</span>
+              <span class="badge badge--caramel">12兩帶蓋吐司 1條</span>
+            </div>
+            <h1>水波爐<span>柔軟濕潤全麥吐司</span>新手指南</h1>
+            <p class="hero-desc">
+              專為烘焙初學者設計的「零踩雷採買清單 × 3 分鐘湯種實作手冊」。跟著酷企鵝把裝備與比例一次搞定，用 XP10T 蒸氣發酵與水波烘烤做出皮薄不乾柴的柔嫩全麥吐司！
+            </p>
+            <div class="hero-meta">
+              <span>🍞 成品：450g（12兩）1條</span>
+              <span>💧 祕訣：粉水 1:5 湯種鎖水</span>
+              <span>🔥 設備：Sharp AX-XP10T</span>
+            </div>
+          </div>
+          <div class="hero-art">
+            <img src="./images/hero-banner.png" alt="酷企鵝與剛出爐的金黃全麥吐司及水波爐" />
+          </div>
+        </div>
+      </header>
+
+      <!-- Section 1: 5 Core Tools -->
+      <div class="section-head">
+        <h2><span class="section-num">第一步</span>出爐前必買 5 大核心工具（含價格預算參考）</h2>
+        <span class="section-sub">Page 1 / 採買清單</span>
+      </div>
+
+      <div class="tools-top">
+        <div class="tool-card">
+          <div>
+            <div class="tool-head">
+              <div class="tool-title"><span class="tool-index">1</span>12兩帶蓋吐司模</div>
+              <span class="tool-tag">鎖水關鍵</span>
+            </div>
+            <p class="tool-rec">
+              <strong>推薦款：</strong>三能低糖鑄鋁 <strong>SN2196</strong> / 不沾 <strong>SN2052</strong>（450g 標準尺寸可放進 XP10T 烤盤，帶蓋烤才能鎖水皮薄）。
+            </p>
+          </div>
+          <div class="tool-price">
+            💰 價格預算：SN2196 鑄鋁含蓋約 NT$645～673；SN2052 不沾本體約 NT$144（上蓋 SN20522 需另購）。
+          </div>
+        </div>
+
+        <div class="tools-visual-card">
+          <img src="./images/tools-flatlay.png" alt="烘焙五大核心工具插畫：12兩帶蓋吐司模、0.1g電子秤、不鏽鋼打蛋盆、矽膠刮刀與桿麵棍" />
+          <div class="tools-visual-caption">新手 5 寶一次備齊，不花冤枉錢</div>
+        </div>
+      </div>
+
+      <div class="tools-grid">
+        <article class="tool-card">
+          <div class="tool-head">
+            <div class="tool-title"><span class="tool-index">2</span>0.1g 精度電子秤</div>
+            <span class="tool-tag">比例不失手</span>
+          </div>
+          <p class="tool-rec">
+            <strong>推薦款：</strong><strong>KINYO DS-018</strong>（需具備 0.1g 最小感量＋一鍵扣重歸零功能，量酵母與鹽最精準）。
+          </p>
+          <div class="tool-price">💰 價格預算：約 NT$319～499</div>
+        </article>
+
+        <article class="tool-card">
+          <div class="tool-head">
+            <div class="tool-title"><span class="tool-index">3</span>304 不鏽鋼打蛋盆</div>
+            <span class="tool-tag">耐蒸氣發酵</span>
+          </div>
+          <p class="tool-rec">
+            <strong>推薦款：</strong>內徑 <strong>24cm 圓弧深盆</strong>（深度夠手揉不飛粉，可直接進水波爐蒸氣發酵）。
+          </p>
+          <div class="tool-price">💰 價格預算：約 NT$200～210</div>
+        </article>
+
+        <article class="tool-card">
+          <div class="tool-head">
+            <div class="tool-title"><span class="tool-index">4</span>耐高熱矽膠刮刀</div>
+            <span class="tool-tag">救星工具</span>
+          </div>
+          <p class="tool-rec">
+            <strong>推薦款：</strong>三能 <strong>SN4756</strong> 一體成型款（方便翻拌高含水量的濕黏麵糰與煮熱湯種）。
+          </p>
+          <div class="tool-price">💰 價格預算：約 NT$378～514</div>
+        </article>
+
+        <article class="tool-card">
+          <div class="tool-head">
+            <div class="tool-title"><span class="tool-index">5</span>凹凸排氣桿麵棍</div>
+            <span class="tool-tag">綿密組織</span>
+          </div>
+          <p class="tool-rec">
+            <strong>推薦款：</strong><strong>CakeLand</strong> 日本除氣泡桿麵棍（表面凹凸顆粒易壓出大氣泡、防沾黏）。
+          </p>
+          <div class="tool-price">💰 價格預算：大尺寸 37cm 約 NT$199～246</div>
+        </article>
+      </div>
+
+      <!-- Money-saving tip with Badtz-Maru -->
+      <div class="callout-mascot">
+        <div class="mascot-sticker">
+          <img src="./images/mascot-shopping-tip.png" alt="酷企鵝拿著採買清單提醒省錢撇步" />
+        </div>
+        <div>
+          <span class="callout-title">🐧 酷企鵝的省錢小貼士</span>
+          <p class="callout-body">
+            哼，別一開始就亂買一堆配件！「<strong>散熱網架</strong>」先用 XP10T 附贈的烤網代替；「<strong>隔熱手套</strong>」初期可用厚乾抹布折疊或防燙夾替代，先把錢花在刀口上。
+          </p>
+        </div>
+      </div>
+
+      <!-- Pantry / Ingredients Buying Guide -->
+      <section class="pantry-card" aria-label="食材品牌與採買建議">
+        <div class="pantry-head">
+          <h3>🛒 初心者食材補給站（不踩雷品牌與採買建議）</h3>
+          <span class="badge">小包裝先試做・開封防潮</span>
+        </div>
+        <div class="pantry-grid">
+          <div class="pantry-item">
+            <strong>高筋麵粉（蛋白質 ≥ 12.5%）</strong>
+            聯華「水手牌特級強力粉」（全聯／烘焙行最易買、吸水性穩）或日清「山茶花」（保濕度更佳）。
+          </div>
+          <div class="pantry-item">
+            <strong>全麥麵粉（50% 比例關鍵）</strong>
+            聯華「水手牌全麥麵粉」或「洽發全粒粉」；建議選<strong>細研磨款</strong>，麩皮較不刮斷麵筋。
+          </div>
+          <div class="pantry-item">
+            <strong>速發乾酵母（低／中糖適用）</strong>
+            法國燕子牌「紅燕子 Instant Dry Yeast」，買 125g 小包裝或獨立小條裝，開封後務必密封冷藏／冷凍。
+          </div>
+          <div class="pantry-item">
+            <strong>無鹽奶油 ＆ 糖鹽</strong>
+            總統牌（President）或安佳（Anchor）無鹽發酵奶油條（好切 18g）；糖可用細砂糖或龍眼蜂蜜（更保濕）。
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- PAGE 2: Tangzhong Method & 5 Steps -->
+    <section class="page-two">
+      <div class="section-head">
+        <h2><span class="section-num">第二步</span>柔軟濕潤的秘密 — 水波爐 3 分鐘湯種基本法（12兩吐司 1 條）</h2>
+        <span class="section-sub">Page 2 / 實作步驟</span>
+      </div>
+
+      <!-- Ingredients A & B -->
+      <div class="recipe-grid">
+        <div class="recipe-box">
+          <h3>
+            <span>A. 湯種麵糊</span>
+            <span class="recipe-tag">粉水 1:5・先做放涼</span>
+          </h3>
+          <ul class="ing-list">
+            <li><span>高筋麵粉</span><span class="ing-qty">20 g</span></li>
+            <li><span>常溫水</span><span class="ing-qty">100 ml</span></li>
+          </ul>
+          <p class="ing-note">※ 煮好務必貼保鮮膜放涼至室溫，避免燙死酵母。</p>
+        </div>
+
+        <div class="recipe-box">
+          <h3>
+            <span>B. 主麵糰材料</span>
+            <span class="recipe-tag">50% 全麥比例</span>
+          </h3>
+          <ul class="ing-list ing-list--two-col">
+            <li><span>高筋麵粉</span><span class="ing-qty">110 g</span></li>
+            <li><span>全麥麵粉</span><span class="ing-qty">130 g</span></li>
+            <li><span>水（預留 10ml 微調）</span><span class="ing-qty">100 ml</span></li>
+            <li><span>速發乾酵母</span><span class="ing-qty">3 g</span></li>
+            <li><span>砂糖或蜂蜜</span><span class="ing-qty">18 g</span></li>
+            <li><span>鹽</span><span class="ing-qty">3 g</span></li>
+            <li><span>室溫軟化無鹽奶油</span><span class="ing-qty">18 g</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 5 Steps -->
+      <div class="steps-layout">
+        <article class="step-card step-card--with-mascot">
+          <div class="step-num">1</div>
+          <div>
+            <div class="step-title">
+              微波煮湯種
+              <span class="xp10t-cmd">手動加熱 → 微波 → 600W 約 30～40 秒</span>
+            </div>
+            <p class="step-body">
+              A 材料攪勻放耐熱碗，用 XP10T 微波加熱（<strong>每 15 秒取出攪拌一次</strong>至濃稠糊狀），表面貼保鮮膜放涼備用。
+            </p>
+          </div>
+          <div class="step-mascot">
+            <img src="./images/mascot-tangzhong-coach.png" alt="戴著廚師帽的酷企鵝用矽膠刮刀攪拌湯種" />
+          </div>
+        </article>
+
+        <article class="step-card">
+          <div class="step-num">2</div>
+          <div>
+            <div class="step-title">混合與手揉</div>
+            <p class="step-body">
+              B 材料粉類、糖、鹽、酵母倒入鋼盆，加入「<strong>放涼的湯種</strong>」與水拌成團（預留的 10ml 視乾濕度微調），移至桌面揉 5 分鐘後加入奶油，再揉打約 10 分鐘至表面光滑、能拉出厚薄膜。
+            </p>
+          </div>
+        </article>
+
+        <article class="step-card">
+          <div class="step-num">3</div>
+          <div>
+            <div class="step-title">
+              第一次蒸氣發酵
+              <span class="xp10t-cmd">手動加熱 → 發酵 → 有蒸氣 → 35℃ 約 50～60 分鐘</span>
+            </div>
+            <p class="step-body">
+              水箱加水至<strong>水位 1 以上</strong>。麵糰滾圓放回抹薄油的鋼盆（不用蓋保鮮膜），放 XP10T「<strong>下層</strong>」發酵至 2 倍大。
+            </p>
+          </div>
+        </article>
+
+        <article class="step-card">
+          <div class="step-num">4</div>
+          <div>
+            <div class="step-title">
+              排氣整形與第二次發酵
+              <span class="xp10t-cmd">手動加熱 → 發酵 → 有蒸氣 → 40℃ 約 40～50 分鐘</span>
+            </div>
+            <p class="step-body">
+              分成 2 等份滾圓蓋布鬆弛 15 分鐘，用凹凸桿麵棍擀長捲起放入吐司模，放烤盤進「<strong>下層</strong>」蒸氣發酵至模具 <strong>8～9 分滿</strong>。
+            </p>
+          </div>
+        </article>
+
+        <article class="step-card">
+          <div class="step-num">5</div>
+          <div>
+            <div class="step-title">
+              水波烤箱鎖水烘烤
+              <span class="xp10t-cmd">手動加熱 → 水波烤箱 → 有預熱 → 1層 → 180℃ 烤 28～32 分鐘</span>
+            </div>
+            <p class="step-body">
+              取出吐司模並蓋上吐司蓋，空爐預熱 180℃；預熱完成後放「<strong>下層</strong>」烘烤。出爐<strong>重敲一下立刻脫模</strong>，放烤網完全涼透再切片。
+            </p>
+          </div>
+        </article>
+      </div>
+
+      <!-- Victory Card -->
+      <footer class="victory-card">
+        <div class="victory-art">
+          <img src="./images/toast-slice-victory.png" alt="金黃柔軟的全麥吐司切面與酷企鵝比讚認可" />
+        </div>
+        <div>
+          <h3>✨ 出爐驗收：涼透再切，柔軟濕潤不塌腰！</h3>
+          <p>
+            別趁熱切！剛出爐時內部水氣還在重新分布，放在 XP10T 附贈烤網上徹底放涼後切片，就能看到細緻綿密、帶蓋薄皮又濕潤的全麥組織。完成後記得把未吃完的吐司密封冷凍保存，回烤一樣鬆軟！
+          </p>
+        </div>
+      </footer>
+    </section>
+  </div>
+</body>
+</html>
