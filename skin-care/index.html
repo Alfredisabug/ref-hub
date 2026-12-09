@@ -176,7 +176,7 @@
         </div>
         <div>
           <p class="text-xs text-muted tracking-[0.12em] uppercase mb-1">Step 02</p>
-          <p class="text-sm font-medium text-charcoal">9 大熱門機能成分</p>
+          <p class="text-sm font-medium text-charcoal">15 大熱門機能成分</p>
         </div>
         <div>
           <p class="text-xs text-muted tracking-[0.12em] uppercase mb-1">Step 03</p>
@@ -284,7 +284,7 @@
           保養品組成與常見成分百科
         </h2>
         <p class="text-muted text-sm sm:text-base leading-relaxed">
-          看懂瓶身背後的邏輯，就不會被行銷話術牽著走。先了解一瓶保養品的基本架構，再認識 9 大最實用且經科學驗證的機能成分。
+          看懂瓶身背後的邏輯，就不會被行銷話術牽著走。先了解一瓶保養品的基本架構，再認識 15 大最實用且經科學驗證的機能成分。
         </p>
       </div>
 
@@ -362,7 +362,7 @@
       <div>
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
           <div>
-            <h3 class="text-xl font-semibold text-charcoal tracking-wider">9 大常見機能成分速查</h3>
+            <h3 class="text-xl font-semibold text-charcoal tracking-wider">15 大常見機能成分速查</h3>
             <p class="text-sm text-muted mt-1">依您的保養目標篩選對應成分：</p>
           </div>
 
@@ -841,11 +841,59 @@
         functionDesc: '高度親膚的輕質植物性油脂，模擬人體天然皮脂膜，鎖水潤澤卻不致粉刺。',
         bestFor: '乾性肌、混合肌兩頰乾燥處、冷氣房上班族',
         note: '比傳統厚重油脂清爽許多，一兩滴即可全臉鎖水。'
+      },
+      {
+        name: 'PDRN (多聚去氧核糖核苷酸)',
+        category: 'soothing',
+        categoryLabel: '舒緩修護',
+        functionDesc: '源自鮭魚 DNA 或植物萃取的再生修護成分，能促進受損屏障修復、舒緩泛紅發炎，並協同膠原蛋白生成提升彈潤度。',
+        bestFor: '敏弱受損肌、痘印修護、刮鬍後脆弱肌、想溫和抗初老者',
+        note: '近年韓國醫美與日常保養大熱成分，無酸類或 A 醇的刺激感，早晚皆可安心使用。'
+      },
+      {
+        name: '微針／藻針 (Spicules / 塗抹式微針)',
+        category: 'oil',
+        categoryLabel: '控油調理',
+        functionDesc: '微米級天然矽質海綿微針，能物理性打開角質微通道、加速老廢角質代謝與毛孔細緻，並大幅提升後續精華滲透力。',
+        bestFor: '角質肥厚、毛孔粗大、覺得保養品難以吸收的油性或混合肌',
+        note: '擦拭時有輕微刺感屬正常現象；建議夜間使用，並避開眼周與刮鬍後新鮮傷口。'
+      },
+      {
+        name: '補骨脂酚 (Bakuchiol)',
+        category: 'antiaging',
+        categoryLabel: '抗老緊緻',
+        functionDesc: '被譽為「植物性類 A 醇」，能發揮接近 A 醇的細緻毛孔、抗皺與促膠原生成效果，卻幾乎沒有脫皮與泛紅副作用。',
+        bestFor: '對 A 醇不耐受的敏弱肌、想早晚持續溫和抗初老的族群',
+        note: '不具光敏性，白天搭配防曬也可安心使用，常與 A 醇複配以兼顧溫和與效率。'
+      },
+      {
+        name: '多胜肽／藍銅胜肽 (Peptides)',
+        category: 'antiaging',
+        categoryLabel: '抗老緊緻',
+        functionDesc: '小分子胺基酸鏈，不同胜肽各司其職（撫紋、緊緻、修護）；其中藍銅胜肽兼顧受損修護與膠原彈力，且水感不黏膩。',
+        bestFor: '25+ 歲抗初老、在意動態細紋與肌膚彈性、偏好清爽質地的男性',
+        note: '藍銅胜肽建議避免與高濃度純維 C 或強酸同時疊擦，以免降低活性。'
+      },
+      {
+        name: '穀胱甘肽 & 傳明酸 (Glutathione & TXA)',
+        category: 'brightening',
+        categoryLabel: '提亮抗氧',
+        functionDesc: '新一代溫和提亮雙星：穀胱甘肽專攻抗氧化與掃去熬夜蠟黃；傳明酸則能精準抑制發炎後色素沉澱，淡化紅黑痘印。',
+        bestFor: '長期熬夜暗沉、痘印難消、怕高濃度維 C 刺激或氧化黏膩者',
+        note: '性質穩定溫和、無光敏性，早晚皆可使用，白天搭配防曬效果更佳。'
+      },
+      {
+        name: 'A 醛 / HPR (新一代維 A 衍生物)',
+        category: 'antiaging',
+        categoryLabel: '抗老緊緻',
+        functionDesc: '比傳統 A 醇更進階的維 A 成分：A 醛轉化率更高、見效更快；HPR 則可直接作用於受體，兼顧高效率抗老與極低刺激度。',
+        bestFor: '想升級抗老效率的進階玩家，或希望溫和細緻毛孔與撫紋的新手',
+        note: '雖較溫和仍建議夜間使用並做好保濕；新手可從 HPR 或低濃度 A 醛隔天建立耐受。'
       }
     ];
 
     const ingredientCategories = [
-      { id: 'all', label: '全部成分 (9)' },
+      { id: 'all', label: '全部成分 (15)' },
       { id: 'hydration', label: '深層保濕' },
       { id: 'oil', label: '控油調理' },
       { id: 'soothing', label: '舒緩修護' },
