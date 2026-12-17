@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>跑跑卡丁車 經典 PC 版技巧與按鍵節奏實驗室</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Telemetry Header -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <a href="../" class="back-link" title="回到 Ref Hub">← Ref Hub</a>
+        <div class="brand-title">
+          <span class="badge-era">CLASSIC PC · SR~X代</span>
+          <h1>KARTRIDER <span class="accent-text">DRIFT LAB</span></h1>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" role="tablist" aria-label="功能分頁">
+        <button class="tab-btn active" data-tab="guide" role="tab" aria-selected="true">
+          <span class="tab-icon">📖</span>
+          <span>技巧圖鑑與拆解</span>
+        </button>
+        <button class="tab-btn" data-tab="trainer" role="tab" aria-selected="false">
+          <span class="tab-icon">⚡</span>
+          <span>按鍵節奏練習器</span>
+        </button>
+        <button class="tab-btn" data-tab="lab3d" role="tab" aria-selected="false">
+          <span class="tab-icon">🏎️</span>
+          <span>3D 模擬練習場</span>
+        </button>
+      </nav>
+
+      <div class="header-controls">
+        <button id="sound-toggle" class="icon-btn active" title="切換節奏與氮氣音效">
+          🔊 音效開
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- ==================== TAB 1: 技巧圖鑑與拆解 ==================== -->
+      <section id="tab-guide" class="tab-panel active" role="tabpanel">
+        <div class="guide-layout">
+          <!-- Left Sidebar: Technique List -->
+          <aside class="tech-sidebar">
+            <div class="panel-header">
+              <h2>招式目錄</h2>
+              <div class="filter-pills" id="tech-filters">
+                <button class="pill active" data-filter="all">全部</button>
+                <button class="pill" data-filter="basic">入門</button>
+                <button class="pill" data-filter="advanced">進階</button>
+                <button class="pill" data-filter="pro">實戰</button>
+              </div>
+            </div>
+            <div class="tech-list" id="tech-list">
+              <!-- Populated by guide.js -->
+            </div>
+          </aside>
+
+          <!-- Right Detail Area -->
+          <div class="tech-detail">
+            <div class="detail-top-card">
+              <div class="detail-header">
+                <div>
+                  <div class="detail-badges" id="detail-badges"></div>
+                  <h2 id="detail-title">最佳化飄移</h2>
+                  <p id="detail-subtitle" class="subtitle"></p>
+                </div>
+                <button id="btn-go-practice" class="cta-btn">
+                  ⚡ 直接去練習這招
+                </button>
+              </div>
+
+              <!-- 2D Top-down Trajectory & Key Telemetry Canvas -->
+              <div class="visualizer-grid">
+                <div class="canvas-box">
+                  <div class="box-label">
+                    <span>2D 俯視路線與車身側滑模擬</span>
+                    <span class="legend">
+                      <i class="dot cyan"></i> 理想軌跡
+                      <i class="dot amber"></i> 甩尾胎痕
+                      <i class="dot red"></i> 噴火點
+                    </span>
+                  </div>
+                  <canvas id="guide-canvas" width="460" height="270"></canvas>
+                </div>
+
+                <div class="steps-box">
+                  <div class="box-label">
+                    <span>動作分解與口訣</span>
+                    <div class="playback-controls">
+                      <button id="guide-play-btn" class="mini-btn">⏸ 暫停</button>
+                      <select id="guide-speed" class="mini-select" aria-label="示範速度">
+                        <option value="0.5">0.5x 慢動作</option>
+                        <option value="1" selected>1.0x 原速</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div id="detail-steps" class="steps-list"></div>
+                </div>
+              </div>
+
+              <!-- Key Timeline Scrubber -->
+              <div class="timeline-card">
+                <div class="box-label">
+                  <span>按鍵時序圖（Timeline）— 觀察每個鍵按下的時間長度與重疊時機</span>
+                  <span id="timeline-clock" class="mono">0 ms</span>
+                </div>
+                <div id="guide-timeline" class="timeline-tracks">
+                  <!-- Populated by guide.js -->
+                </div>
+              </div>
+
+              <!-- Pro Tips & Common Mistakes -->
+              <div class="tips-grid">
+                <div class="tip-card good">
+                  <h3>✅ 核心要訣</h3>
+                  <ul id="detail-tips"></ul>
+                </div>
+                <div class="tip-card warn">
+                  <h3>⚠️ 常見失誤</h3>
+                  <ul id="detail-mistakes"></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: 按鍵節奏練習器 ==================== -->
+      <section id="tab-trainer" class="tab-panel" role="tabpanel">
+        <div class="trainer-layout">
+          <div class="trainer-toolbar">
+            <div class="toolbar-left">
+              <label class="field-label">
+                選擇練習招式
+                <select id="trainer-tech-select" class="arcade-select"></select>
+              </label>
+              <label class="field-label">
+                練習速度
+                <select id="trainer-speed-select" class="arcade-select">
+                  <option value="0.5">0.5x 新手慢速</option>
+                  <option value="0.75">0.75x 進階節奏</option>
+                  <option value="1" selected>1.0x 實戰標準</option>
+                  <option value="1.2">1.2x 極限手感</option>
+                </select>
+              </label>
+              <label class="field-label">
+                練習方向
+                <select id="trainer-dir-select" class="arcade-select">
+                  <option value="right" selected>右彎（→）</option>
+                  <option value="left">左彎（←）</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="toolbar-right">
+              <button id="trainer-start-btn" class="cta-btn">▶ 開始節奏挑戰 (Space)</button>
+              <button id="trainer-stop-btn" class="secondary-btn" disabled>■ 停止</button>
+            </div>
+          </div>
+
+          <!-- Arcade Scoreboard -->
+          <div class="scoreboard-bar">
+            <div class="stat-pill">
+              <span class="stat-label">判定結果</span>
+              <span id="trainer-verdict" class="stat-value verdict-idle">READY</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">連擊 COMBO</span>
+              <span id="trainer-combo" class="stat-value cyan">0</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">準確率</span>
+              <span id="trainer-accuracy" class="stat-value">100%</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">完美 / 良好 / 失誤</span>
+              <span id="trainer-counts" class="stat-value mono">0 / 0 / 0</span>
+            </div>
+          </div>
+
+          <!-- Rhythm Highway / Timing Canvas -->
+          <div class="rhythm-stage">
+            <div class="rhythm-header">
+              <span>當方塊移動到左側 <strong class="cyan">「判定線」</strong> 時按下對應按鍵（長條需按住至結束）</span>
+              <span id="trainer-hint-text" class="hint-badge">按 Space 或點擊「開始節奏挑戰」</span>
+            </div>
+            <canvas id="trainer-canvas" width="960" height="320"></canvas>
+          </div>
+
+          <!-- Free-form Combo Detector Log -->
+          <div class="combo-log-bar">
+            <div class="combo-log-title">即時按鍵時序紀錄（自由按也會顯示你按了多久）</div>
+            <div id="trainer-key-log" class="key-log-stream">等待鍵盤輸入...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: 3D 模擬練習場 ==================== -->
+      <section id="tab-lab3d" class="tab-panel" role="tabpanel">
+        <div class="lab3d-layout">
+          <div class="lab3d-toolbar">
+            <div class="toolbar-left">
+              <label class="field-label">
+                選擇場地
+                <select id="lab3d-track-select" class="arcade-select">
+                  <option value="plaza">自由練習廣場（無邊界練連噴）</option>
+                  <option value="hairpin" selected>經典 90° / 180° 彎道訓練</option>
+                  <option value="scurve">連續 S 彎道場</option>
+                </select>
+              </label>
+              <label class="field-label">
+                攝影機視角
+                <select id="lab3d-cam-select" class="arcade-select">
+                  <option value="chase" selected>經典車尾跟隨</option>
+                  <option value="top">俯視路線觀察</option>
+                </select>
+              </label>
+            </div>
+            <div class="toolbar-right">
+              <button id="lab3d-reset-btn" class="secondary-btn">↺ 重置車輛 (R)</button>
+            </div>
+          </div>
+
+          <div class="lab3d-viewport-wrap">
+            <div id="lab3d-container" class="lab3d-container"></div>
+
+            <!-- In-game Telemetry HUD Overlay -->
+            <div class="hud-overlay">
+              <div class="hud-top-left">
+                <div class="hud-tag" id="hud-drift-state">正常行駛</div>
+                <div class="hud-tag boost" id="hud-boost-badge" style="display:none;">🔥 小噴 / N2O</div>
+              </div>
+
+              <div class="hud-bottom-right dashboard-cluster">
+                <div class="nitro-slots">
+                  <span class="slot-label">N2O 卡槽 (Ctrl)</span>
+                  <div class="slots-row" id="hud-nitro-slots">
+                    <div class="n2o-card empty">N2O</div>
+                    <div class="n2o-card empty">N2O</div>
+                  </div>
+                </div>
+                <div class="gauge-block">
+                  <div class="speed-readout">
+                    <span id="hud-speed">0</span>
+                    <small>km/h</small>
+                  </div>
+                  <div class="charge-bar-wrap">
+                    <div class="charge-bar-label">集氣條</div>
+                    <div class="charge-bar-bg">
+                      <div id="hud-charge-fill" class="charge-bar-fill"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lab3d-footer-tips">
+            <span>操作：<code>↑↓←→</code> 駕駛</span>
+            <span><code>Shift</code> 甩尾（輕點進彎＋反打拉正＋放開再點 <code>↑</code> 觸發小噴）</span>
+            <span><code>Ctrl</code> 噴射氮氣</span>
+            <span><code>R</code> 重置位置</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Persistent Live Virtual Keyboard HUD -->
+    <footer class="keyboard-dock">
+      <div class="dock-label">
+        <span>即時鍵盤監測</span>
+        <small>直接敲擊你的電腦鍵盤</small>
+      </div>
+
+      <div class="virtual-keyboard" id="virtual-keyboard">
+        <div class="key-group-left">
+          <div class="keycap wide" data-key="Shift">
+            <span class="k-main">Shift</span>
+            <span class="k-sub">甩尾</span>
+          </div>
+          <div class="keycap wide" data-key="Control">
+            <span class="k-main">Ctrl</span>
+            <span class="k-sub">氮氣/道具</span>
+          </div>
+          <div class="keycap" data-key="r">
+            <span class="k-main">R</span>
+            <span class="k-sub">重置</span>
+          </div>
+        </div>
+
+        <div class="key-group-arrows">
+          <div class="arrow-row">
+            <div class="keycap arrow" data-key="ArrowUp">↑</div>
+          </div>
+          <div class="arrow-row">
+            <div class="keycap arrow" data-key="ArrowLeft">←</div>
+            <div class="keycap arrow" data-key="ArrowDown">↓</div>
+            <div class="keycap arrow" data-key="ArrowRight">→</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dock-status">
+        <span class="status-dot"></span>
+        <span id="active-keys-text" class="mono">目前無按鍵</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    if (window.location.protocol === 'file:') {
+      document.addEventListener('DOMContentLoaded', () => {
+        const banner = document.createElement('div');
+        banner.style.cssText = 'background:#7f1d1d;color:#fecaca;padding:12px 20px;text-align:center;font-size:14px;font-weight:700;border-bottom:1px solid #ef4444;';
+        banner.innerHTML = '⚠️ 偵測到使用 file:// 直接開啟檔案，瀏覽器會阻擋 ES Modules 與 3D 動畫載入。請在專案根目錄執行 <code>python3 -m http.server 8080</code> 後開啟 <code>http://localhost:8080/kartrider-guide/</code>，或直接透過 GitHub Pages 瀏覽。';
+        document.body.prepend(banner);
+      });
+    }
+  </script>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
